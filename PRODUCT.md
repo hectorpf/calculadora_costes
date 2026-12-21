@@ -26,7 +26,7 @@ Uso local en español, con ratón, teclado y escala de pantalla de Windows. Las 
 
 ## Brand Commitments
 
-Conservar la marca BJC Dovier y la referencia explícita del usuario a Liquid Glass de Apple. Mantener el comportamiento habitual de las ventanas de Windows.
+Conservar la marca BJC Dovier. La interfaz sigue la paleta del logo, a petición del usuario, y sustituye la referencia anterior a Liquid Glass de Apple. Mantener el comportamiento habitual de las ventanas de Windows.
 
 ## Accessibility & Inclusion
 

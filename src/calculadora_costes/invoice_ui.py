@@ -6,9 +6,9 @@ from datetime import date, timedelta
 
 import pymupdf as pdf
 from PySide6.QtCore import QDate, QEvent, QRectF, Qt, QTimer, QUrl
-from PySide6.QtGui import QColor, QDesktopServices, QFont, QImage, QPainter, QPen, QPixmap
+from PySide6.QtGui import QDesktopServices, QFont, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QDialog, QFrame, QGraphicsRectItem,
+    QApplication, QComboBox, QDialog, QFrame, QGraphicsRectItem,
     QGraphicsScene, QGraphicsView, QHBoxLayout, QLineEdit, QMessageBox,
     QAbstractItemView, QDateEdit, QFormLayout, QPlainTextEdit, QScrollArea, QSpinBox, QVBoxLayout, QWidget,
 )
@@ -18,7 +18,8 @@ from .invoice import (
     company_config, display_date, invoice_digest, invoice_totals, iso_date,
     normalize_invoice, render_invoice,
 )
-from .ui_widgets import DataTable, button, card, label
+from .theme import PALETTE, color, stylesheet
+from .ui_widgets import CheckBox, DataTable, button, calendar_popup, card, label, segments, tidy_form
 
 
 def column(parent, margin=0, spacing=10):
@@ -48,12 +49,12 @@ class FieldArea(QGraphicsRectItem):
 
     def paint(self, painter, option, widget=None):
         if self.canvas.guides or self.hovered:
-            painter.setPen(QPen(QColor("#3275D9" if self.hovered else "#CADCF6"), .65,
+            painter.setPen(QPen(color("blue600" if self.hovered else "blue300"), .65,
                                 Qt.PenStyle.SolidLine if self.hovered else Qt.PenStyle.DotLine))
-            painter.setBrush(QColor(42, 116, 229, 12 if self.hovered else 3))
+            painter.setBrush(color("blue600", 16 if self.hovered else 4))
             painter.drawRect(self.rect())
             if not self.field.text.strip():
-                painter.setPen(QColor("#6487B6"))
+                painter.setPen(color("blue500"))
                 text_font = QFont("Arial")
                 text_font.setPixelSize(8)
                 painter.setFont(text_font)
@@ -80,7 +81,7 @@ class InvoiceCanvas(QGraphicsView):
         self.setScene(QGraphicsScene(self))
         self.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         self.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
-        self.setBackgroundBrush(QColor("#E6EDF8"))
+        self.setBackgroundBrush(color("blue100"))
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.NoAnchor)
         self.setResizeAnchor(QGraphicsView.ViewportAnchor.NoAnchor)
@@ -139,7 +140,7 @@ class InvoiceCanvas(QGraphicsView):
         editor = QPlainTextEdit() if field.multiline else QLineEdit()
         editor.setAccessibleName(field.title)
         editor.setToolTip("Ctrl+Intro para aplicar · Esc para cancelar" if field.multiline else "Intro para aplicar · Esc para cancelar")
-        editor.setStyleSheet("background:white; color:black; border:1px solid #347BED; border-radius:0; padding:1px; min-height:0; selection-background-color:#3178EC;"
+        editor.setStyleSheet(f"background:white; color:black; border:1px solid {PALETTE['blue600']}; border-radius:0; padding:1px; min-height:0; selection-background-color:{PALETTE['blue600']};"
                             f"font-size:{field.size}px; font-weight:{700 if field.bold else 400};")
         text_font = QFont("Microsoft Sans Serif" if field.key[0] == "lines" and field.multiline else "Arial")
         text_font.setPointSizeF(field.size*72/96)
@@ -214,17 +215,15 @@ class InvoiceFieldsDialog(QDialog):
         super().__init__(editor)
         self.editor = editor
         self.setWindowTitle("Datos y conceptos de la factura")
-        self.setStyleSheet(editor.styleSheet())
         area = QApplication.primaryScreen().availableGeometry()
         self.resize(min(980, area.width()-30), min(730, area.height()-35))
-        layout = column(self, 16)
+        layout = column(self, 22)
         layout.addWidget(label("Datos y conceptos", "pageTitle"))
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         body = QWidget()
-        body.setObjectName("invoiceFields")
-        body.setStyleSheet("QWidget#invoiceFields { background:#F4F7FC; }")
         fields = column(body)
+        fields.setContentsMargins(2, 0, 12, 2)
         form = QFormLayout()
         self.customer_fields = {}
         for key, caption in (("name", "Cliente"), ("nif", "CIF/NIF"), ("address", "Dirección")):
@@ -236,15 +235,14 @@ class InvoiceFieldsDialog(QDialog):
             form.addRow(caption, control)
         self.dates = {}
         for key, caption in (("date", "Fecha de factura"), ("due_date", "Vencimiento")):
-            control = QDateEdit(QDate.fromString(editor.invoice[key], "yyyy-MM-dd"))
-            control.setCalendarPopup(True)
-            control.setDisplayFormat("dd/MM/yyyy")
+            control = calendar_popup(QDateEdit(QDate.fromString(editor.invoice[key], "yyyy-MM-dd")))
             control.setAccessibleName(caption)
             self.dates[key] = control
             form.addRow(caption, control)
+        tidy_form(form)
         fields.addLayout(form)
         fields.addWidget(label("Conceptos · doble clic o F2 para cambiar una celda", "field"))
-        self.table = DataTable([("Código", 90), ("Concepto / nota", 320), ("Cantidad", 95), ("Precio sin IVA", 130), ("IVA %", 80)], stretch=1)
+        self.table = DataTable([("Código", 100), ("Concepto / nota", 320), ("Cantidad", 100), ("Precio sin IVA", 130), ("IVA %", 84)], stretch=1, strong=1)
         self.table.setMinimumHeight(185)
         self.table.setAccessibleName("Conceptos editables de factura")
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed | QAbstractItemView.EditTrigger.AnyKeyPressed)
@@ -311,18 +309,20 @@ class InvoiceDialog(QDialog):
         area = QApplication.primaryScreen().availableGeometry()
         self.setMinimumSize(min(930, area.width()-30), min(540, area.height()-35))
         self.resize(min(1160, area.width()-30), min(820, area.height()-35))
-        self.setStyleSheet((parent.styleSheet() if parent else "") + "QDialog { background:#F4F7FC; } QPlainTextEdit { font-size:12px; }")
-        layout = column(self, 16, 12)
+        if parent is None:
+            self.setStyleSheet(stylesheet())
+        layout = column(self, 18, 12)
         heading = row()
         title = QWidget()
-        titles = column(title, spacing=3)
+        titles = column(title, spacing=1)
         titles.addWidget(label("Revisar factura", "pageTitle"))
         titles.addWidget(label("Revisa el PDF. Usa Datos y conceptos para editar con campos grandes.", "subtitle", wrap=True))
         heading.addWidget(title, 1)
-        heading.addWidget(button("Datos y conceptos", self.edit_fields, symbol="pencil", role="primary"))
-        self.demo_label = label("DATOS DE DEMOSTRACIÓN", "demoTitle")
+        self.demo_label = label("Datos de demostración", "demoTitle")
         self.demo_label.setVisible(self.invoice["synthetic"])
-        heading.addWidget(self.demo_label)
+        heading.addWidget(self.demo_label, alignment=Qt.AlignmentFlag.AlignVCenter)
+        heading.addSpacing(6)
+        heading.addWidget(button("Datos y conceptos", self.edit_fields, symbol="pencil", role="primary"))
         layout.addLayout(heading)
         toolbar = row()
         toolbar.addWidget(button("Añadir concepto", lambda: self.add_line("service"), symbol="plus", role="small"))
@@ -336,14 +336,21 @@ class InvoiceDialog(QDialog):
             control.setAccessibleName(name)
             control.setToolTip(name)
             control.setEnabled(False)
+            control.setFixedWidth(38)
             toolbar.addWidget(control)
         toolbar.addStretch()
-        toolbar.addWidget(button("Página", lambda: self.canvas.fit("page"), role="small"))
-        toolbar.addWidget(button("Ancho", lambda: self.canvas.fit("width"), role="small"))
-        toolbar.addWidget(button("−", lambda: self.canvas.change_zoom(.85), role="small"))
+        toolbar.addWidget(segments([button("Página", lambda: self.canvas.fit("page"), role="segment"),
+                                    button("Ancho", lambda: self.canvas.fit("width"), role="segment")]))
+        zoom_out, zoom_in = (button(text, lambda _=False, n=factor: self.canvas.change_zoom(n), role="small")
+                             for text, factor in (("−", .85), ("+", 1.15)))
+        for control, name in ((zoom_out, "Reducir"), (zoom_in, "Ampliar")):
+            control.setAccessibleName(name)
+            control.setToolTip(name)
+            control.setFixedWidth(38)
+        toolbar.addWidget(zoom_out)
         self.zoom_label = label("100 %", "muted")
         toolbar.addWidget(self.zoom_label)
-        toolbar.addWidget(button("+", lambda: self.canvas.change_zoom(1.15), role="small"))
+        toolbar.addWidget(zoom_in)
         layout.addLayout(toolbar)
         body = row(spacing=14)
         self.canvas = InvoiceCanvas(self)
@@ -364,15 +371,13 @@ class InvoiceDialog(QDialog):
         side.addWidget(self.payment_days)
         presets = row()
         for days in (60, 90, 120):
-            presets.addWidget(button(str(days), lambda _=False, n=days: self.change_term(n), role="small"))
+            presets.addWidget(button(str(days), lambda _=False, n=days: self.change_term(n), role="small"), 1)
         side.addLayout(presets)
         side.addWidget(label("Fecha real del anticipo", "field"))
-        self.advance_date = QDateEdit(QDate.currentDate())
-        self.advance_date.setCalendarPopup(True)
-        self.advance_date.setDisplayFormat("dd/MM/yyyy")
+        self.advance_date = calendar_popup(QDateEdit(QDate.currentDate()))
         self.advance_date.setMaximumDate(QDate.currentDate())
         self.advance_date.setAccessibleName("Fecha real de recepción del anticipo")
-        self.advance_confirmed = QCheckBox("Fecha de anticipo confirmada")
+        self.advance_confirmed = CheckBox("Fecha de anticipo confirmada")
         side.addWidget(self.advance_date)
         side.addWidget(self.advance_confirmed)
         side.addWidget(label("Campos de la factura", "section"))
@@ -381,7 +386,7 @@ class InvoiceDialog(QDialog):
         side.addWidget(self.field_combo)
         side.addWidget(button("Editar campo", self.edit_selected, symbol="pencil"))
         side.addWidget(label("Intro aplica los cambios. En textos con varias líneas, usa Ctrl+Intro. Esc cancela la edición.", "muted", wrap=True))
-        self.guides = QCheckBox("Mostrar campos editables")
+        self.guides = CheckBox("Mostrar campos editables")
         self.guides.setChecked(True)
         self.guides.toggled.connect(self.toggle_guides)
         side.addWidget(self.guides)
@@ -672,9 +677,10 @@ class InvoiceHistoryDialog(QDialog):
         super().__init__(parent)
         self.store = store
         self.setWindowTitle("BJC DOVIER · Facturas guardadas")
-        self.setStyleSheet((parent.styleSheet() if parent else "") + "QDialog { background:#F4F7FC; }")
+        if parent is None:
+            self.setStyleSheet(stylesheet())
         self.resize(900, 520)
-        layout = column(self, 18, 12)
+        layout = column(self, 22, 12)
         layout.addWidget(label("Facturas guardadas", "pageTitle"))
         layout.addWidget(label("Consulta el PDF final o crea una copia editable con otro número.", "subtitle"))
         self.records, errors = store.list_records(budget_id)

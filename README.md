@@ -27,7 +27,7 @@ La oferta se revisa dentro del programa. La guía y otros PDF se abren con el vi
 1. En **Cliente**, busca por nombre, NIF o código. Para dar de alta a alguien, pulsa **Nuevo cliente**, escribe el nombre y elige **Guardar y usar**. Si ya has escrito el nombre en la hoja, el botón **Crear ficha** lo lleva a la agenda. También puedes guardar un presupuesto con un nombre suelto.
 2. En **Trabajo (opcional)**, escribe una referencia fácil de buscar. En **Buscar servicio**, elige **Rústica fresada**, escribe **800** y pulsa **Añadir** o Intro. Haz clic en el servicio, escribe «mate», elige **Laminado mate de cubierta**, pulsa **Usar 800** y después **Añadir**.
 3. Para corregir una línea, selecciónala y usa **Editar cantidad**. Escribe el nuevo total y pulsa **Cambiar cantidad**. **Quitar** elimina la línea. **Sumar** añade unidades a las anteriores. **Deshacer** recupera el último cambio. Si queda una cantidad escrita, añádela o borra el campo para poder guardar.
-4. Elige el beneficio **Sobre el coste** o el **Margen sobre venta**. El precio sin IVA aparece en azul. Pulsa **Guardar presupuesto** y revisa el identificador que aparece.
+4. Elige el beneficio **Sobre el coste** o el **Margen sobre venta**. El precio sin IVA aparece en la cabecera azul. Pulsa **Guardar presupuesto** y revisa el identificador que aparece.
 5. Pulsa **Ver PDF del cliente**. Verifica los datos en pantalla y utiliza **Guardar como…** para elegir la carpeta de destino. **Costes internos** incluye los costes y el beneficio. Consérvalo en la empresa.
 6. En **Guardados** busca por cliente, trabajo, fecha o número. **Hacer copia** mantiene los precios para que puedas modificarlos. Si el Excel difiere, **Revisar tarifas** permite comparar los dos totales y elegir. Al editar un presupuesto guardado aparecerá **Guardar copia**. El original se conserva.
 
@@ -110,6 +110,6 @@ py -3 -m venv .venv
 .\run.bat
 ```
 
-El catálogo de demostración se distribuye en `data/productos_sinteticos.xlsx`. Los recursos están en `assets/`, el estilo en `src/calculadora_costes/theme.qss` y las plantillas en `templates/`. El emisor y la configuración de prueba están en `config/empresa.json`.
+El catálogo de demostración se distribuye en `data/productos_sinteticos.xlsx`. Los recursos están en `assets/`, la paleta en `src/calculadora_costes/theme.py`, el estilo en `src/calculadora_costes/theme.qss` y las plantillas en `templates/`. El emisor y la configuración de prueba están en `config/empresa.json`.
 
 La [validación de la versión 0.8](docs/validacion-0.8.md) recoge el piloto, las pruebas y el empaquetado. Los informes de [interfaz anterior](design-qa.md), [facturación](docs/facturacion.md), [gestión](docs/gestion.md), [versión 0.6](docs/simplificacion.md) y [versión 0.7](docs/validacion-0.7.md) se conservan como antecedentes.

@@ -3,12 +3,13 @@
 from pathlib import Path
 
 from PySide6.QtCore import QBuffer, QIODevice, QSaveFile, QStandardPaths, QUrl
-from PySide6.QtGui import QColor, QDesktopServices, QPalette
+from PySide6.QtGui import QDesktopServices, QPalette
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtPdfWidgets import QPdfView
 from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox
 
 from .management_ui import column, row, style_dialog
+from .theme import color
 from .ui_widgets import button, label
 
 
@@ -29,18 +30,18 @@ class OfferDialog(QDialog):
         self.document.load(self.source)
         if self.document.status() != QPdfDocument.Status.Ready:
             raise OSError("No se pudo leer el PDF guardado.")
-        layout = column(self, 15, 10)
+        layout = column(self, 18, 12)
         head = row()
-        head.addWidget(label("PDF para el cliente", "section"), 1)
+        head.addWidget(label("PDF para el cliente", "pageTitle"), 1)
         head.addWidget(label(f"{total} sin IVA", "costStrong"))
-        head.addSpacing(8)
+        head.addSpacing(10)
         self.fit = button("Página completa", self.switch_size, role="small")
         self.fit.setCheckable(True)
         head.addWidget(self.fit)
         layout.addLayout(head)
         self.view = QPdfView(self)
         palette = self.view.palette()
-        palette.setColor(QPalette.ColorRole.Dark, QColor("#dce6f2"))
+        palette.setColor(QPalette.ColorRole.Dark, color("blue100"))
         self.view.setPalette(palette)
         self.view.viewport().setPalette(palette)
         self.view.setDocument(self.document)

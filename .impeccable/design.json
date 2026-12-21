@@ -1,22 +1,97 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T10:42:19Z",
+  "generatedAt": "2026-12-21T23:24:28Z",
   "title": "Design System: BJC Gestión",
   "extensions": {
     "colorMeta": {
-      "texto": {
+      "logo": {
+        "role": "primary",
+        "displayName": "Azul del logo",
+        "canonical": "#294e9b",
+        "tonalRamp": [
+          "oklch(15% 0.0452 262.9)",
+          "oklch(26% 0.0784 262.9)",
+          "oklch(38% 0.1145 262.9)",
+          "oklch(49% 0.1212 262.9)",
+          "oklch(61% 0.0927 262.9)",
+          "oklch(72% 0.0665 262.9)",
+          "oklch(84% 0.0380 262.9)",
+          "oklch(95% 0.0119 262.9)"
+        ]
+      },
+      "logo-hover": {
+        "role": "primary",
+        "displayName": "Azul al pasar el puntero",
+        "canonical": "#1f4087",
+        "tonalRamp": [
+          "oklch(15% 0.0482 263.1)",
+          "oklch(26% 0.0835 263.1)",
+          "oklch(38% 0.1221 263.1)",
+          "oklch(49% 0.1048 263.1)",
+          "oklch(61% 0.0801 263.1)",
+          "oklch(72% 0.0575 263.1)",
+          "oklch(84% 0.0329 263.1)",
+          "oklch(95% 0.0103 263.1)"
+        ]
+      },
+      "logo-pulsado": {
+        "role": "primary",
+        "displayName": "Azul al pulsar",
+        "canonical": "#19346d",
+        "tonalRamp": [
+          "oklch(15% 0.0463 263.0)",
+          "oklch(26% 0.0802 263.0)",
+          "oklch(38% 0.0982 263.0)",
+          "oklch(49% 0.0808 263.0)",
+          "oklch(61% 0.0618 263.0)",
+          "oklch(72% 0.0444 263.0)",
+          "oklch(84% 0.0253 263.0)",
+          "oklch(95% 0.0079 263.0)"
+        ]
+      },
+      "tinta": {
         "role": "neutral",
         "displayName": "Tinta azul",
-        "canonical": "#172941",
+        "canonical": "#12244b",
         "tonalRamp": [
-          "oklch(15% 0.0112 256.0)",
-          "oklch(26% 0.0238 256.0)",
-          "oklch(38% 0.0365 256.0)",
-          "oklch(49% 0.0482 256.0)",
-          "oklch(61% 0.0456 256.0)",
-          "oklch(72% 0.0355 256.0)",
-          "oklch(84% 0.0208 256.0)",
-          "oklch(95% 0.0066 256.0)"
+          "oklch(15% 0.0424 263.5)",
+          "oklch(26% 0.0735 263.5)",
+          "oklch(38% 0.0646 263.5)",
+          "oklch(49% 0.0532 263.5)",
+          "oklch(61% 0.0407 263.5)",
+          "oklch(72% 0.0292 263.5)",
+          "oklch(84% 0.0167 263.5)",
+          "oklch(95% 0.0052 263.5)"
+        ]
+      },
+      "texto": {
+        "role": "neutral",
+        "displayName": "Texto de etiquetas",
+        "canonical": "#3b4860",
+        "tonalRamp": [
+          "oklch(15% 0.0165 262.4)",
+          "oklch(26% 0.0286 262.4)",
+          "oklch(38% 0.0418 262.4)",
+          "oklch(49% 0.0375 262.4)",
+          "oklch(61% 0.0287 262.4)",
+          "oklch(72% 0.0206 262.4)",
+          "oklch(84% 0.0118 262.4)",
+          "oklch(95% 0.0037 262.4)"
+        ]
+      },
+      "apoyo": {
+        "role": "neutral",
+        "displayName": "Texto de apoyo",
+        "canonical": "#4f5b72",
+        "tonalRamp": [
+          "oklch(15% 0.0129 263.3)",
+          "oklch(26% 0.0223 263.3)",
+          "oklch(38% 0.0326 263.3)",
+          "oklch(49% 0.0388 263.3)",
+          "oklch(61% 0.0297 263.3)",
+          "oklch(72% 0.0213 263.3)",
+          "oklch(84% 0.0122 263.3)",
+          "oklch(95% 0.0038 263.3)"
         ]
       },
       "papel": {
@@ -34,124 +109,109 @@
           "oklch(95% 0.0000 0.0)"
         ]
       },
-      "venta": {
-        "role": "primary",
-        "displayName": "Azul de venta",
-        "canonical": "#0756b5",
+      "lienzo": {
+        "role": "neutral",
+        "displayName": "Lienzo",
+        "canonical": "#f4f7fd",
         "tonalRamp": [
-          "oklch(15% 0.0365 257.6)",
-          "oklch(26% 0.0779 257.6)",
-          "oklch(38% 0.1193 257.6)",
-          "oklch(49% 0.1575 257.6)",
-          "oklch(61% 0.1492 257.6)",
-          "oklch(72% 0.1160 257.6)",
-          "oklch(84% 0.0680 257.6)",
-          "oklch(95% 0.0215 257.6)"
-        ]
-      },
-      "accion": {
-        "role": "primary",
-        "displayName": "Azul de acción",
-        "canonical": "#0662d1",
-        "tonalRamp": [
-          "oklch(15% 0.0413 258.0)",
-          "oklch(26% 0.0882 258.0)",
-          "oklch(38% 0.1351 258.0)",
-          "oklch(49% 0.1783 258.0)",
-          "oklch(61% 0.1689 258.0)",
-          "oklch(72% 0.1314 258.0)",
-          "oklch(84% 0.0770 258.0)",
-          "oklch(95% 0.0244 258.0)"
-        ]
-      },
-      "foco": {
-        "role": "primary",
-        "displayName": "Azul de foco",
-        "canonical": "#0868d9",
-        "tonalRamp": [
-          "oklch(15% 0.0419 257.6)",
-          "oklch(26% 0.0896 257.6)",
-          "oklch(38% 0.1372 257.6)",
-          "oklch(49% 0.1811 257.6)",
-          "oklch(61% 0.1715 257.6)",
-          "oklch(72% 0.1334 257.6)",
-          "oklch(84% 0.0781 257.6)",
-          "oklch(95% 0.0248 257.6)"
-        ]
-      },
-      "foco-boton": {
-        "role": "primary",
-        "displayName": "Azul oscuro de foco",
-        "canonical": "#123f7a",
-        "tonalRamp": [
-          "oklch(15% 0.0246 257.0)",
-          "oklch(26% 0.0524 257.0)",
-          "oklch(38% 0.0803 257.0)",
-          "oklch(49% 0.1060 257.0)",
-          "oklch(61% 0.1004 257.0)",
-          "oklch(72% 0.0781 257.0)",
-          "oklch(84% 0.0458 257.0)",
-          "oklch(95% 0.0145 257.0)"
+          "oklch(15% 0.0013 264.5)",
+          "oklch(26% 0.0023 264.5)",
+          "oklch(38% 0.0034 264.5)",
+          "oklch(49% 0.0043 264.5)",
+          "oklch(61% 0.0054 264.5)",
+          "oklch(72% 0.0064 264.5)",
+          "oklch(84% 0.0074 264.5)",
+          "oklch(95% 0.0084 264.5)"
         ]
       },
       "seleccion": {
-        "role": "secondary",
+        "role": "primary",
         "displayName": "Azul de selección",
-        "canonical": "#d8eaff",
+        "canonical": "#e8effb",
         "tonalRamp": [
-          "oklch(15% 0.0076 252.3)",
-          "oklch(26% 0.0162 252.3)",
-          "oklch(38% 0.0248 252.3)",
-          "oklch(49% 0.0327 252.3)",
-          "oklch(61% 0.0310 252.3)",
-          "oklch(72% 0.0241 252.3)",
-          "oklch(84% 0.0141 252.3)",
-          "oklch(95% 0.0045 252.3)"
+          "oklch(15% 0.0028 261.3)",
+          "oklch(26% 0.0049 261.3)",
+          "oklch(38% 0.0071 261.3)",
+          "oklch(49% 0.0092 261.3)",
+          "oklch(61% 0.0114 261.3)",
+          "oklch(72% 0.0135 261.3)",
+          "oklch(84% 0.0158 261.3)",
+          "oklch(95% 0.0178 261.3)"
+        ]
+      },
+      "linea": {
+        "role": "neutral",
+        "displayName": "Línea",
+        "canonical": "#dfe6f3",
+        "tonalRamp": [
+          "oklch(15% 0.0031 263.0)",
+          "oklch(26% 0.0054 263.0)",
+          "oklch(38% 0.0079 263.0)",
+          "oklch(49% 0.0102 263.0)",
+          "oklch(61% 0.0127 263.0)",
+          "oklch(72% 0.0150 263.0)",
+          "oklch(84% 0.0175 263.0)",
+          "oklch(95% 0.0125 263.0)"
+        ]
+      },
+      "borde": {
+        "role": "neutral",
+        "displayName": "Borde de campo",
+        "canonical": "#8795b0",
+        "tonalRamp": [
+          "oklch(15% 0.0097 263.5)",
+          "oklch(26% 0.0168 263.5)",
+          "oklch(38% 0.0246 263.5)",
+          "oklch(49% 0.0317 263.5)",
+          "oklch(61% 0.0395 263.5)",
+          "oklch(72% 0.0365 263.5)",
+          "oklch(84% 0.0209 263.5)",
+          "oklch(95% 0.0065 263.5)"
         ]
       },
       "beneficio": {
         "role": "secondary",
         "displayName": "Verde de beneficio",
-        "canonical": "#065841",
+        "canonical": "#0b6a4b",
         "tonalRamp": [
-          "oklch(15% 0.0179 167.2)",
-          "oklch(26% 0.0383 167.2)",
-          "oklch(38% 0.0586 167.2)",
-          "oklch(49% 0.0773 167.2)",
-          "oklch(61% 0.0733 167.2)",
-          "oklch(72% 0.0570 167.2)",
-          "oklch(84% 0.0334 167.2)",
-          "oklch(95% 0.0106 167.2)"
+          "oklch(15% 0.0308 164.1)",
+          "oklch(26% 0.0534 164.1)",
+          "oklch(38% 0.0781 164.1)",
+          "oklch(49% 0.0914 164.1)",
+          "oklch(61% 0.0699 164.1)",
+          "oklch(72% 0.0502 164.1)",
+          "oklch(84% 0.0287 164.1)",
+          "oklch(95% 0.0090 164.1)"
         ]
       },
       "coste": {
-        "role": "secondary",
+        "role": "tertiary",
         "displayName": "Granate de coste",
-        "canonical": "#84243b",
+        "canonical": "#a12b45",
         "tonalRamp": [
-          "oklch(15% 0.0287 10.8)",
-          "oklch(26% 0.0613 10.8)",
-          "oklch(38% 0.0940 10.8)",
-          "oklch(49% 0.1240 10.8)",
-          "oklch(61% 0.1175 10.8)",
-          "oklch(72% 0.0914 10.8)",
-          "oklch(84% 0.0535 10.8)",
-          "oklch(95% 0.0170 10.8)"
+          "oklch(15% 0.0480 12.5)",
+          "oklch(26% 0.0833 12.5)",
+          "oklch(38% 0.1217 12.5)",
+          "oklch(49% 0.1505 12.5)",
+          "oklch(61% 0.1151 12.5)",
+          "oklch(72% 0.0826 12.5)",
+          "oklch(84% 0.0472 12.5)",
+          "oklch(95% 0.0148 12.5)"
         ]
       },
       "aviso": {
-        "role": "secondary",
-        "displayName": "Granate de aviso",
-        "canonical": "#9a3248",
+        "role": "tertiary",
+        "displayName": "Ámbar de aviso",
+        "canonical": "#8a5200",
         "tonalRamp": [
-          "oklch(15% 0.0305 11.5)",
-          "oklch(26% 0.0651 11.5)",
-          "oklch(38% 0.0998 11.5)",
-          "oklch(49% 0.1317 11.5)",
-          "oklch(61% 0.1247 11.5)",
-          "oklch(72% 0.0970 11.5)",
-          "oklch(84% 0.0568 11.5)",
-          "oklch(95% 0.0180 11.5)"
+          "oklch(15% 0.0334 66.0)",
+          "oklch(26% 0.0579 66.0)",
+          "oklch(38% 0.0846 66.0)",
+          "oklch(49% 0.1091 66.0)",
+          "oklch(61% 0.0841 66.0)",
+          "oklch(72% 0.0604 66.0)",
+          "oklch(84% 0.0345 66.0)",
+          "oklch(95% 0.0108 66.0)"
         ]
       }
     },
@@ -172,10 +232,6 @@
         "displayName": "Texto general y celdas",
         "purpose": "Texto general y celdas"
       },
-      "input": {
-        "displayName": "Entrada de texto y selector",
-        "purpose": "Entrada de texto y selector"
-      },
       "muted": {
         "displayName": "Ayuda contextual",
         "purpose": "Ayuda contextual"
@@ -187,25 +243,23 @@
       "totalValue": {
         "displayName": "Precio de venta sin IVA",
         "purpose": "Precio de venta sin IVA"
+      },
+      "metricValue": {
+        "displayName": "Indicador del resumen",
+        "purpose": "Indicador del resumen"
       }
     },
-    "shadows": [
-      {
-        "name": "primary",
-        "value": "0 3px 9px rgba(12,72,152,0.255)",
-        "purpose": "Sombra de la acción principal con QGraphicsDropShadowEffect."
-      },
-      {
-        "name": "GlassPanel",
-        "value": "QPainter · y +4 px · RGB(23,55,121) · 20/13/7/3 px · alfa 6/9/12/18 de 255",
-        "purpose": "Cuatro trazos de grosor decreciente detrás de cada panel."
-      }
-    ],
+    "shadows": [],
     "motion": [
       {
         "name": "lens",
-        "value": "190 ms · QEasingCurve.Type.OutCubic",
+        "value": "170 ms · QEasingCurve.Type.OutCubic",
         "purpose": "Desplazamiento de la selección de la barra lateral."
+      },
+      {
+        "name": "stamp",
+        "value": "260 ms · QEasingCurve.Type.OutCubic",
+        "purpose": "Estampado del sello en la cabecera del precio al guardar."
       }
     ],
     "breakpoints": [
@@ -222,7 +276,7 @@
         "value": "1080px"
       },
       {
-        "name": "ancho-cantidad",
+        "name": "ancho-estrecho",
         "value": "1010px"
       },
       {
@@ -230,24 +284,36 @@
         "value": "980px"
       },
       {
+        "name": "ancho-indicadores",
+        "value": "800px (página)"
+      },
+      {
         "name": "alto-ayuda",
-        "value": "690px"
+        "value": "720px"
       },
       {
         "name": "alto-recuento",
-        "value": "670px"
+        "value": "700px"
+      },
+      {
+        "name": "alto-holgado",
+        "value": "690px"
       },
       {
         "name": "alto-compacto",
         "value": "605px"
       },
       {
-        "name": "alto-marca",
-        "value": "572px"
+        "name": "alto-grupos",
+        "value": "600px"
       },
       {
         "name": "alto-desglose",
         "value": "535px"
+      },
+      {
+        "name": "alto-marca",
+        "value": "515px"
       }
     ]
   },
@@ -258,39 +324,39 @@
       "refersTo": "primary",
       "description": "Guarda el presupuesto antes de revisar la oferta.",
       "html": "<button class=\"ds-primary\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2\"/><path d=\"M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0\"/><path d=\"M14 4l0 4l-6 0l0 -4\"/></svg>Guardar presupuesto</button>",
-      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI\",sans-serif;border:1px solid rgba(74,108,149,.357);border-radius:19px;color:#17385f;background:linear-gradient(white,rgba(253,254,255,.855) 45%,rgba(246,250,255,.78));min-height:38px;padding:0 14px;font-weight:650;color:white;min-height:39px;border-radius:20px;border-color:#095acb;background:linear-gradient(#589df6,#1a74e2 9%,#0662d1 55%,#055ac8 91%,#3485ef);box-shadow:0 3px 9px rgba(12,72,152,.255)}.ds-primary:hover{background:#0656be;border-color:#064893}.ds-primary:active{background:#054b9b}.ds-primary:disabled{background:rgba(216,227,240,.898);color:#465a75;border-color:#becfe2}.ds-primary:focus-visible{outline:none;border:2px solid #123f7a}"
+      "css": ".ds-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;border:1px solid #c3cee2;border-radius:10px;color:#1f4087;background:#fff;min-height:38px;padding:0 14px;background:#294e9b;border-color:#294e9b;color:#fff}.ds-primary:hover{background:#1f4087}.ds-primary:active{background:#19346d}.ds-primary:disabled{background:#dbe5f7;border-color:#dbe5f7;color:#4f5b72}.ds-primary:focus-visible{outline:none;border:2px solid #12244b}"
     },
     {
       "name": "Acción secundaria",
       "kind": "button",
       "refersTo": "secondary",
       "description": "Inicia un trabajo desde la cabecera.",
-      "html": "<button class=\"ds-secondary\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#11599f\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/></svg>Nuevo</button>",
-      "css": ".ds-secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI\",sans-serif;border:1px solid rgba(74,108,149,.357);border-radius:19px;color:#17385f;background:linear-gradient(white,rgba(253,254,255,.855) 45%,rgba(246,250,255,.78));min-height:38px;padding:0 14px;}.ds-secondary:hover{background:white;border-color:#598fc3;color:#084eae}.ds-secondary:active{background:#cee5ff;border-color:#4683c9}.ds-secondary:disabled{color:#627388;background:rgba(239,244,251,.643);border-color:rgba(104,132,165,.239)}.ds-secondary:focus-visible{outline:none;border:2px solid #123f7a}"
+      "html": "<button class=\"ds-secondary\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/></svg>Nuevo</button>",
+      "css": ".ds-secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;border:1px solid #c3cee2;border-radius:10px;color:#1f4087;background:#fff;min-height:38px;padding:0 14px;}.ds-secondary:hover{background:#f4f7fd;border-color:#6b8ed2}.ds-secondary:active{background:#e8effb;border-color:#4068b9}.ds-secondary:disabled{background:transparent;color:#677287;border-color:#dfe6f3}.ds-secondary:focus-visible{outline:none;border:2px solid #12244b}"
     },
     {
       "name": "Acción compacta",
       "kind": "button",
       "refersTo": "small",
       "description": "Abre la ficha asociada al cliente.",
-      "html": "<button class=\"ds-small\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#11599f\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/></svg>Ver ficha</button>",
-      "css": ".ds-small{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI\",sans-serif;border:1px solid rgba(74,108,149,.357);border-radius:19px;color:#17385f;background:linear-gradient(white,rgba(253,254,255,.855) 45%,rgba(246,250,255,.78));min-height:38px;padding:0 14px;min-height:32px;padding:0 10px;border-radius:16px;font-size:14px;}.ds-small:hover{background:white;border-color:#598fc3;color:#084eae}.ds-small:active{background:#cee5ff;border-color:#4683c9}.ds-small:disabled{color:#627388;background:rgba(239,244,251,.643);border-color:rgba(104,132,165,.239)}.ds-small:focus-visible{outline:none;border:2px solid #123f7a}"
+      "html": "<button class=\"ds-small\"><svg aria-hidden=\"true\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/></svg>Ver ficha</button>",
+      "css": ".ds-small{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;border:1px solid #c3cee2;border-radius:10px;color:#1f4087;background:#fff;min-height:38px;padding:0 14px;min-height:32px;padding:0 11px;border-radius:9px;font-size:14px}.ds-small:hover{background:#f4f7fd;border-color:#6b8ed2}.ds-small:active{background:#e8effb;border-color:#4068b9}.ds-small:disabled{background:transparent;color:#677287;border-color:#dfe6f3}.ds-small:focus-visible{outline:none;border:2px solid #12244b}"
     },
     {
       "name": "Porcentaje rápido",
       "kind": "chip",
-      "refersTo": "preset",
+      "refersTo": "segment",
       "description": "Indica el porcentaje de beneficio seleccionado.",
-      "html": "<button class=\"ds-preset\" aria-pressed=\"true\">25 %</button>",
-      "css": ".ds-preset{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI\",sans-serif;border:1px solid rgba(74,108,149,.357);border-radius:19px;color:#17385f;background:linear-gradient(white,rgba(253,254,255,.855) 45%,rgba(246,250,255,.78));min-height:38px;padding:0 14px;min-height:30px;padding:0 4px;border-radius:15px;font-size:14px;}.ds-preset:hover{background:white;border-color:#598fc3;color:#084eae}.ds-preset:active{background:#cee5ff;border-color:#4683c9}.ds-preset:disabled{color:#627388;background:rgba(239,244,251,.643);border-color:rgba(104,132,165,.239)}.ds-preset[aria-pressed=true]{background:#d8eaff;color:#064e9f;border-color:#3980d5;font-weight:650}.ds-preset:focus-visible{outline:none;border:2px solid #123f7a}"
+      "html": "<div class=\"ds-segments\"><button class=\"ds-preset\" aria-pressed=\"true\">25 %</button></div>",
+      "css": ".ds-segments{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#e8effb}.ds-preset{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;border:1px solid #c3cee2;border-radius:10px;color:#1f4087;background:#fff;min-height:38px;padding:0 14px;border-color:transparent;background:transparent;color:#3b4860;font-size:14px;border-radius:8px;min-height:32px;padding:0 13px;min-height:28px;padding:0 8px}.ds-preset[aria-pressed=true]{background:#fff;color:#294e9b;border-color:#cad8f3}.ds-preset:focus-visible{outline:none;border:2px solid #12244b}"
     },
     {
       "name": "Filtro de cobros",
       "kind": "chip",
-      "refersTo": "filter",
+      "refersTo": "segment",
       "description": "Identifica las facturas por cobrar.",
-      "html": "<button class=\"ds-filter\" aria-pressed=\"true\">Por cobrar</button>",
-      "css": ".ds-filter{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI\",sans-serif;border:1px solid rgba(74,108,149,.357);border-radius:19px;color:#17385f;background:linear-gradient(white,rgba(253,254,255,.855) 45%,rgba(246,250,255,.78));min-height:38px;padding:0 14px;}.ds-filter:hover{background:white;border-color:#598fc3;color:#084eae}.ds-filter:active{background:#cee5ff;border-color:#4683c9}.ds-filter:disabled{color:#627388;background:rgba(239,244,251,.643);border-color:rgba(104,132,165,.239)}.ds-filter[aria-pressed=true]{background:#d8eaff;color:#064e9f;border-color:#3980d5;font-weight:650}.ds-filter:focus-visible{outline:none;border:2px solid #123f7a}"
+      "html": "<div class=\"ds-segments\"><button class=\"ds-filter\" aria-pressed=\"true\">Por cobrar</button></div>",
+      "css": ".ds-segments{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#e8effb}.ds-filter{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;border:1px solid #c3cee2;border-radius:10px;color:#1f4087;background:#fff;min-height:38px;padding:0 14px;border-color:transparent;background:transparent;color:#3b4860;font-size:14px;border-radius:8px;min-height:32px;padding:0 13px;}.ds-filter[aria-pressed=true]{background:#fff;color:#294e9b;border-color:#cad8f3}.ds-filter:focus-visible{outline:none;border:2px solid #12244b}"
     },
     {
       "name": "Campo de texto",
@@ -298,23 +364,23 @@
       "refersTo": "input",
       "description": "Recoge una referencia opcional para recuperar el trabajo.",
       "html": "<label class=\"ds-field\">Trabajo (opcional)<input class=\"ds-input\" placeholder=\"Ej. Catálogo de primavera\"></label>",
-      "css": ".ds-field{display:grid;gap:3px;font:600 15px \"Segoe UI\",sans-serif;color:#2b3d55}.ds-input{font:16px \"Segoe UI\",sans-serif;color:#13253c;background:rgba(255,255,255,.953);border:1px solid #94a8bf;border-radius:11px;min-height:38px;padding:0 11px}.ds-input::placeholder{color:#556981}.ds-input:hover{background:white;border-color:#557ca7}.ds-input:active,.ds-input:focus-visible{background:white;outline:none;border:2px solid #0868d9;padding:0 10px;min-height:36px}"
+      "css": ".ds-field{display:grid;gap:4px;font:600 14px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;color:#3b4860}.ds-input{font:15px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;color:#12244b;background:#fff;border:1px solid #8795b0;border-radius:10px;min-height:38px;padding:0 11px}.ds-input::placeholder{color:#677287}.ds-input:hover{border-color:#294e9b}.ds-input:focus-visible{outline:none;border:2px solid #294e9b;padding:0 10px;min-height:36px}"
     },
     {
       "name": "Sección activa",
       "kind": "nav",
       "refersTo": "nav",
-      "description": "La lente queda detrás del icono y del nombre de la sección.",
-      "html": "<nav class=\"ds-rail\"><button class=\"ds-nav\" aria-current=\"page\"><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#11599f\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2\"/><path d=\"M9 17h6\"/><path d=\"M9 13h6\"/></svg>Presupuesto</button></nav>",
-      "css": ".ds-rail{background:linear-gradient(135deg,#e5f4ff,#b2e9fc);width:190px;padding:10px;border-radius:23px}.ds-nav{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI\",sans-serif;border:1px solid rgba(74,108,149,.357);border-radius:19px;color:#17385f;background:linear-gradient(white,rgba(253,254,255,.855) 45%,rgba(246,250,255,.78));min-height:38px;padding:0 14px;box-sizing:border-box;width:100%;justify-content:flex-start;gap:10px;padding:0 9px;min-height:43px;border:1px solid white;border-radius:20px;color:#074d9d;font-weight:700;background:linear-gradient(white,rgba(255,255,255,.855) 32%,rgba(247,252,255,.67) 86%,rgba(245,254,255,.933))}.ds-nav:hover{background:rgba(255,255,255,.9)}.ds-nav:focus-visible{outline:none;border:2px solid #123f7a}.ds-nav:active{background:rgba(208,231,255,.592)}"
+      "description": "Una pastilla blanca queda detrás del icono y del nombre de la sección.",
+      "html": "<nav class=\"ds-rail\"><button class=\"ds-nav\" aria-current=\"page\"><svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2\"/><path d=\"M9 17h6\"/><path d=\"M9 13h6\"/></svg>Presupuesto</button></nav>",
+      "css": ".ds-rail{background:#294e9b;width:186px;padding:12px}.ds-nav{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;border:1px solid #c3cee2;border-radius:10px;color:#1f4087;background:#fff;min-height:38px;padding:0 14px;box-sizing:border-box;width:100%;justify-content:flex-start;padding:0 10px;border-color:transparent;background:transparent;color:#fff}.ds-nav:hover{background:rgba(255,255,255,.12)}.ds-nav[aria-current=page]{background:#fff;color:#294e9b;font-weight:650}.ds-nav:focus-visible{outline:none;border:2px solid #cad8f3}"
     },
     {
       "name": "Cobros recibidos",
       "kind": "card",
       "refersTo": "profit",
       "description": "El resumen mensual distingue los cobros con IVA de la facturación sin IVA.",
-      "html": "<section class=\"ds-profit\">Cobros recibidos<strong>10.975,85 €</strong><span>Con IVA · pueden ser de otras facturas</span><button class=\"ds-small\">Ver cobros</button></section>",
-      "css": ".ds-profit{display:grid;gap:3px;padding:13px;border-radius:13px;background:#e2f6ee;font:650 16px \"Segoe UI\",sans-serif;color:#1b2b42}.ds-profit strong{font:700 20px \"Segoe UI\",sans-serif;color:#065841}.ds-profit span{font:14px \"Segoe UI\",sans-serif;color:#3b506b}.ds-small{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI\",sans-serif;border:1px solid rgba(74,108,149,.357);border-radius:19px;color:#17385f;background:linear-gradient(white,rgba(253,254,255,.855) 45%,rgba(246,250,255,.78));min-height:38px;padding:0 14px;min-height:32px;padding:0 10px;border-radius:16px;font-size:14px;}.ds-small:hover{background:white;border-color:#598fc3;color:#084eae}.ds-small:active{background:#cee5ff;border-color:#4683c9}.ds-small:disabled{color:#627388;background:rgba(239,244,251,.643);border-color:rgba(104,132,165,.239)}.ds-small:focus-visible{outline:none;border:2px solid #123f7a}"
+      "html": "<section class=\"ds-profit\">Cobros recibidos<strong>10.975,85 €</strong><span>Con IVA</span><button class=\"ds-small\">Ver cobros</button></section>",
+      "css": ".ds-profit{display:grid;gap:2px;padding:12px 16px;border-radius:14px;border:1px solid #dfe6f3;background:#fff;font:600 14px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;color:#3b4860}.ds-profit strong{font:650 23px \"Segoe UI Variable Display\",\"Segoe UI\",sans-serif;color:#0b6a4b}.ds-profit span{font:13px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;color:#4f5b72}.ds-small{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:content-box;cursor:pointer;font:600 15px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;border:1px solid #c3cee2;border-radius:10px;color:#1f4087;background:#fff;min-height:38px;padding:0 14px;min-height:28px;padding:0 6px;border-color:transparent;font-size:14px;justify-self:start}"
     },
     {
       "name": "Precio de venta",
@@ -322,25 +388,28 @@
       "refersTo": "totalValue",
       "description": "El importe principal conserva la etiqueta fiscal.",
       "html": "<div class=\"ds-total\">Total sin IVA<strong>2.298,75 €</strong></div>",
-      "css": ".ds-total{font:600 15px \"Segoe UI\",sans-serif;color:#364d68}.ds-total strong{display:block;color:#0756b5;font:700 36px \"Segoe UI\",sans-serif}"
+      "css": ".ds-total{padding:14px 17px;border-radius:13px 13px 0 0;background:#294e9b;font:600 14px \"Segoe UI Variable Text\",\"Segoe UI\",sans-serif;color:#cad8f3}.ds-total strong{display:block;color:#fff;font:650 38px \"Segoe UI Variable Display\",\"Segoe UI\",sans-serif}"
     }
   ],
   "narrative": {
-    "northStar": "Cristal sobre luz azul",
-    "overview": "BJC Dovier organiza el presupuesto en una hoja clara entre dos paneles de cristal. La barra izquierda indica dónde estás. El panel derecho mantiene juntos el precio de venta, el estado del trabajo y la siguiente acción.\n\nLa referencia es Liquid Glass de Apple. Qt pinta la luz, los reflejos y la refracción dentro de la ventana de Windows. La hoja central, más opaca, facilita comparar servicios y leer las cifras.",
+    "northStar": "El sello del taller",
+    "overview": "El azul del logo es el único color de marca. Cubre la barra lateral, la cabecera del precio y las acciones principales. El resto de la ventana es papel blanco sobre un lienzo azulado muy claro.\n\nEl contorno ondulado del sello es la firma visual. Numera los tres pasos del presupuesto, acoge los iconos de las tablas vacías y se estampa en la cabecera del precio al guardar.",
     "keyCharacteristics": [
-      "Tres pasos numerados para cliente, servicios y precio.",
-      "Una lente blanca señala la sección activa.",
-      "El total sin IVA domina la lectura del presupuesto."
+      "Tres pasos numerados que se rellenan al completarse.",
+      "Una pastilla blanca señala la sección activa en la barra azul.",
+      "El total sin IVA, en blanco sobre azul, domina la lectura del presupuesto.",
+      "Superficies planas, sin degradados, brillos ni sombras."
     ],
     "rules": [],
     "dos": [
       "Alinear a la derecha los importes y sus encabezados en las tablas.",
-      "Acompañar cada estado con texto y conservar el foco de teclado visible."
+      "Acompañar cada estado con texto y conservar el foco de teclado visible.",
+      "Tomar los colores de theme.py, nunca escribirlos en una pantalla."
     ],
     "donts": [
       "Incluir el coste o el beneficio en el PDF para el cliente.",
-      "Ocultar el total para dejar sitio al desglose o a los porcentajes rápidos."
+      "Ocultar el total para dejar sitio al desglose o a los porcentajes rápidos.",
+      "Añadir otro color de marca, degradados o sombras."
     ]
   }
 }

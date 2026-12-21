@@ -2,89 +2,89 @@
 name: "BJC Gestión"
 description: "Presupuestos y gestión de encuadernación en Windows con Qt Widgets."
 colors:
-  texto: "#172941"
+  logo: "#294e9b"
+  logo-hover: "#1f4087"
+  logo-pulsado: "#19346d"
+  tinta: "#12244b"
+  texto: "#3b4860"
+  apoyo: "#4f5b72"
   papel: "#ffffff"
-  venta: "#0756b5"
-  accion: "#0662d1"
-  foco: "#0868d9"
-  foco-boton: "#123f7a"
-  seleccion: "#d8eaff"
-  beneficio: "#065841"
-  coste: "#84243b"
-  aviso: "#9a3248"
+  lienzo: "#f4f7fd"
+  seleccion: "#e8effb"
+  linea: "#dfe6f3"
+  borde: "#8795b0"
+  beneficio: "#0b6a4b"
+  coste: "#a12b45"
+  aviso: "#8a5200"
 typography:
   pageTitle:
-    fontFamily: "Segoe UI"
-    fontSize: "29px"
-    fontWeight: 700
+    fontFamily: "Segoe UI Variable Display"
+    fontSize: "27px"
+    fontWeight: 650
   section:
-    fontFamily: "Segoe UI"
-    fontSize: "19px"
+    fontFamily: "Segoe UI Variable Text"
+    fontSize: "18px"
     fontWeight: 650
   field:
-    fontFamily: "Segoe UI"
-    fontSize: "15px"
+    fontFamily: "Segoe UI Variable Text"
+    fontSize: "14px"
     fontWeight: 600
   body:
-    fontFamily: "Segoe UI"
+    fontFamily: "Segoe UI Variable Text"
     fontSize: "15px"
-  input:
-    fontFamily: "Segoe UI"
-    fontSize: "16px"
   muted:
-    fontFamily: "Segoe UI"
+    fontFamily: "Segoe UI Variable Text"
     fontSize: "14px"
+  metricValue:
+    fontFamily: "Segoe UI Variable Display"
+    fontSize: "23px"
+    fontWeight: 650
   profitValue:
-    fontFamily: "Segoe UI"
-    fontSize: "20px"
-    fontWeight: 700
+    fontFamily: "Segoe UI Variable Display"
+    fontSize: "21px"
+    fontWeight: 650
   totalValue:
-    fontFamily: "Segoe UI"
-    fontSize: "36px"
-    fontWeight: 700
+    fontFamily: "Segoe UI Variable Display"
+    fontSize: "38px"
+    fontWeight: 650
 rounded:
-  sheet: "23px"
-  lens: "20px"
-  primary: "20px"
-  secondary: "19px"
-  small: "16px"
-  preset: "15px"
-  profit: "13px"
-  input: "11px"
+  sheet: "14px"
+  control: "10px"
+  small: "9px"
+  segment: "8px"
 spacing:
-  campo-etiqueta: "3px"
+  campo-etiqueta: "4px"
   grupo: "8px"
-  columnas: "14px"
-  margen-horizontal: "16px"
+  columnas: "16px"
+  margen-horizontal: "24px"
 components:
   primary:
+    backgroundColor: "{colors.logo}"
     textColor: "{colors.papel}"
-    rounded: "{rounded.primary}"
+    rounded: "{rounded.control}"
     padding: "0 14px"
   secondary:
-    rounded: "{rounded.secondary}"
+    backgroundColor: "{colors.papel}"
+    rounded: "{rounded.control}"
     padding: "0 14px"
   small:
     rounded: "{rounded.small}"
-    padding: "0 10px"
-  preset:
-    rounded: "{rounded.preset}"
-    padding: "0 4px"
-  filter:
-    rounded: "{rounded.secondary}"
-    padding: "0 14px"
+    padding: "0 11px"
+  segment:
+    rounded: "{rounded.segment}"
+    padding: "0 13px"
   input:
-    typography: "{typography.input}"
-    rounded: "{rounded.input}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
     padding: "0 11px"
   nav:
-    rounded: "{rounded.lens}"
-    padding: "0 9px"
-  profit:
-    backgroundColor: "#e2f6ee"
-    rounded: "{rounded.profit}"
+    rounded: "{rounded.control}"
+    padding: "0 10px"
+  gain:
+    backgroundColor: "#e3f4ec"
+    rounded: "{rounded.control}"
   totalValue:
-    textColor: "{colors.venta}"
+    textColor: "{colors.papel}"
     typography: "{typography.totalValue}"
 ---
 
@@ -92,29 +92,34 @@ components:
 
 ## Overview
 
-**Creative North Star: «Cristal sobre luz azul»**
+**Creative North Star: «El sello del taller»**
 
-BJC Dovier organiza el presupuesto en una hoja clara entre dos paneles de cristal. La barra izquierda indica dónde estás. El panel derecho mantiene juntos el precio de venta, el estado del trabajo y la siguiente acción.
+El azul del logo es el único color de marca. Cubre la barra lateral, la cabecera del precio y las acciones principales. El resto de la ventana es papel blanco sobre un lienzo azulado muy claro.
 
-La referencia es Liquid Glass de Apple. Qt pinta la luz, los reflejos y la refracción dentro de la ventana de Windows. La hoja central, más opaca, facilita comparar servicios y leer las cifras.
+El contorno ondulado del sello es la firma visual. Numera los tres pasos del presupuesto, acoge los iconos de las tablas vacías y se estampa en la cabecera del precio al guardar.
 
 **Rasgos principales**
 
-- Tres pasos numerados para cliente, servicios y precio.
-- Una lente blanca señala la sección activa.
-- El total sin IVA domina la lectura del presupuesto.
+- Tres pasos numerados. Cada sello se rellena y muestra una marca al completarse.
+- Una pastilla blanca señala la sección activa en la barra azul.
+- El total sin IVA, en blanco sobre azul, domina la lectura del presupuesto.
+- Superficies planas, con líneas finas y sin degradados, brillos ni sombras.
 
 ## Colors
 
-La tinta azul une los títulos, los controles y las tablas. El azul intenso destaca el precio y las acciones principales. El verde identifica el beneficio y los cobros. El granate distingue los costes y los avisos, siempre con su etiqueta o explicación.
+La paleta completa está en `src/calculadora_costes/theme.py`. `theme.qss` y los controles dibujados con `QPainter` usan esos mismos nombres. Un nombre que no exista detiene el arranque.
+
+La escala azul parte del `#294E9B` del sello y conserva su tono (OKLCH, 263°). El verde identifica el beneficio y los cobros. El granate distingue los costes, los gastos y lo pendiente. El ámbar queda para los avisos y los cobros parciales. Cada estado lleva su texto.
+
+Todos los textos superan 4,5:1 sobre su fondo. Las dos series del gráfico, `#294E9B` y `#C2566E`, se distinguen con las formas habituales de daltonismo.
 
 ## Typography
 
-Segoe UI mantiene la lectura habitual de Windows. El título identifica la página, los encabezados separan los pasos y cada campo conserva su etiqueta encima. El total parte de 36 px, o de 30 px en ventanas bajas. Si la cifra es larga, Qt reduce el cuerpo de dos en dos hasta un mínimo de 16 px.
+Segoe UI Variable, la letra de Windows 11, con Segoe UI como alternativa. El título identifica la página, los encabezados separan los pasos y cada campo conserva su etiqueta encima. El total parte de 38 px, o de 30 px en ventanas bajas. Los importes largos reducen la letra antes que cortarse, también en las tablas.
 
 ## Layout
 
-Las medidas son píxeles lógicos de Qt. La barra lateral permanece fija al desplazar el contenido. La hoja de trabajo ocupa el espacio entre la barra y el precio.
+Las medidas son píxeles lógicos de Qt. La barra lateral permanece fija al desplazar el contenido. El tamaño de referencia es 1244 × 618, el de una pantalla de 1920 × 1080 con escala del 150 %.
 
 | Ancho de ventana | Barra lateral | Panel de precio |
 | --- | ---: | ---: |
@@ -122,26 +127,34 @@ Las medidas son píxeles lógicos de Qt. La barra lateral permanece fija al desp
 | De 980 a 1119 px | 184 px | 291 px |
 | Menos de 980 px | 184 px | 275 px |
 
-Por debajo de 1120 px, el panel repite el cliente y el trabajo. La tabla oculta «Fijo» por debajo de 1190 px y «Coste/ud.» por debajo de 1080 px. Con menos de 605 px de alto desaparecen los porcentajes rápidos. Con menos de 535 px se recoge el desglose de costes y las filas pasan de 39 a 31 px.
+Por debajo de 1120 px, el panel repite el cliente y el trabajo. La tabla de servicios oculta «Fijo» por debajo de 1190 px y «Coste/ud.» por debajo de 1080 px. Por debajo de 1010 px, `tighten` estrecha títulos, botones y desplegables, y se ocultan la categoría en Tarifas y el número en Guardados.
+
+Con menos de 605 px de alto desaparecen los porcentajes rápidos. Con menos de 600 px, los títulos de grupo de la barra. Con menos de 535 px se recoge el desglose de costes y las filas pasan de 40 a 31 px.
+
+En el resumen, los cuatro indicadores pasan a dos por fila cuando la página mide menos de 800 px.
 
 ## Elevation & Depth
 
-`Surface` dibuja el fondo azul, aguamarina y violeta. `GlassPanel` toma dos muestras ampliadas para el bisel y una difusa para el interior. El reflejo sigue al puntero. La sombra se pinta en el fondo, detrás del panel. En alto contraste el fondo es liso y los paneles son blancos con contorno oscuro.
+No hay sombras. La jerarquía sale del color: barra azul, lienzo claro, hojas blancas con línea de 1 px. En alto contraste el lienzo es blanco y las líneas y los textos se oscurecen.
+
+En Windows 11 la barra de título toma el azul de la barra lateral.
 
 ## Shapes
 
-La hoja y los paneles comparten esquinas de 23 px. Los bordes interiores del cristal siguen la misma curva. Los botones tienen extremos redondeados, los campos y las tablas mantienen esquinas de 11 px y cada número de paso ocupa un círculo de 26 px.
+Hojas y paneles, 14 px. Botones y campos, 10 px. Las opciones de un control segmentado, 8 px. Los estados de las tablas son etiquetas con extremos redondos. El sello tiene diez ondas con una amplitud del 4,5 % del radio, medidas sobre el logo (`seal_path`).
 
 ## Components
 
-- **Navegación.** Iconos SVG de Tabler y texto a la izquierda. La lente se desplaza en 190 ms con desaceleración `OutCubic`. En alto contraste o con el efecto de Qt desactivado, la selección cambia al instante.
-- **Acciones.** El botón principal combina degradado azul, texto blanco y sombra suave. Los secundarios aclaran el fondo al pasar el puntero. La pulsación oscurece el azul principal y los controles inactivos se atenúan.
-- **Campos y filtros.** El foco dibuja un borde de 2 px, azul en los campos y azul oscuro en los botones. Los filtros y porcentajes seleccionados cambian el relleno, el borde y el peso del texto.
+- **Navegación.** Tres grupos: Trabajo, Administración y Precios. La pastilla blanca se desplaza en 170 ms con desaceleración `OutCubic`. En alto contraste o con las animaciones de Windows desactivadas, cambia al instante.
+- **Cabecera de página.** Título y acciones en la misma línea, con la descripción debajo a todo el ancho (`page_header`).
+- **Acciones.** El botón principal es azul sólido. Los secundarios son blancos con borde. Hay un solo botón principal en cada zona.
+- **Campos.** El foco dibuja un borde azul de 2 px. Los botones y las tablas muestran el foco al llegar con el teclado.
+- **Opciones excluyentes.** Los porcentajes rápidos, los filtros de cobro y la escala del PDF comparten el control segmentado (`segments`).
 - **Búsqueda y cifras.** Un clic sobre una opción elegida permite buscar otra. Las búsquedas sin terminar admiten correcciones. Al entrar en Cantidad o Beneficio, el primer clic selecciona el valor y el segundo permite colocar el cursor.
 - **Editar cantidad.** El valor anterior se lee por separado. El campo empieza vacío y el texto inferior anticipa el resultado. «Cambiar cantidad» se activa al escribir una cifra válida y distinta.
-- **Tabla.** Filas alternas, selección de fila completa y texto íntegro al detener el puntero. En Servicios, Intro o doble clic permite editar la cantidad.
-- **Precio y oferta.** «Guardar presupuesto» da paso a «Ver PDF del cliente» en el mismo sitio. La vista del PDF muestra el total sin IVA y permite guardar una copia. «Costes internos» se consulta aparte.
-- **Resumen mensual.** Los tres indicadores superiores aclaran si incluyen IVA y ofrecen acceso al detalle. El verde y el rosa agrupan cobros, gastos y saldos.
+- **Tabla.** Filas con separador fino, selección de fila completa y texto íntegro al detener el puntero. Vacía, muestra el sello con el icono de la sección, qué falta y cómo seguir.
+- **Precio y oferta.** «Guardar presupuesto» da paso a «Ver PDF del cliente» en el mismo sitio y el sello blanco se estampa en la cabecera en 260 ms. «Costes internos» se consulta aparte.
+- **Resumen mensual.** Cuatro indicadores con su IVA y su acceso al detalle. Debajo, el gráfico anual y el desglose del resultado estimado. Al señalar un mes se leen sus importes, que también están en la tabla «Evolución».
 
 ## Do's and Don'ts
 
@@ -149,8 +162,10 @@ La hoja y los paneles comparten esquinas de 23 px. Los bordes interiores del cri
 
 - **Sí.** Alinear a la derecha los importes y sus encabezados en las tablas.
 - **Sí.** Acompañar cada estado con texto y conservar el foco de teclado visible.
+- **Sí.** Tomar los colores de `theme.py`, nunca escribirlos en una pantalla.
 
 ### Don't:
 
 - **Evitar.** Incluir el coste o el beneficio en el PDF para el cliente.
 - **Evitar.** Ocultar el total para dejar sitio al desglose o a los porcentajes rápidos.
+- **Evitar.** Añadir otro color de marca, degradados o sombras.

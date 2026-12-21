@@ -5,9 +5,11 @@ from datetime import date
 from decimal import Decimal
 
 from PySide6.QtCore import QDate, QEvent, QPointF, QRectF, QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import QColor, QDesktopServices, QPainter, QPen, QStandardItem, QStandardItemModel
+from PySide6.QtGui import (
+    QDesktopServices, QFont, QFontMetrics, QPainter, QPainterPath, QPen, QStandardItem, QStandardItemModel,
+)
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QCompleter, QDateEdit, QDialog, QFileDialog, QFormLayout, QGridLayout, QHBoxLayout,
+    QApplication, QComboBox, QCompleter, QDateEdit, QDialog, QFileDialog, QFormLayout, QGridLayout, QHBoxLayout,
     QLineEdit, QMenu, QMessageBox, QPlainTextEdit, QScrollArea, QSpinBox,
     QTabWidget, QVBoxLayout, QWidget,
 )
@@ -17,7 +19,10 @@ from .calculator import format_money, parse_decimal
 from .finance import customer_key, invoice_rows, monthly_report
 from .invoice import display_date, invoice_totals
 from .invoice_ui import InvoiceDialog
-from .ui_widgets import DataTable, button, card, icon, label
+from .theme import color, stylesheet
+from .ui_widgets import (
+    CheckBox, DataTable, Stats, button, calendar_popup, card, icon, label, page_header, segments, set_property, set_tone, tidy_form,
+)
 
 ERRORS = (OSError, ValueError, RuntimeError, sqlite3.Error)
 MONTHS = ("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre")
@@ -29,7 +34,7 @@ def month_caption(value):
 
 
 def notice(widget, text, *, error=False):
-    widget.setStyleSheet("color:#A43D51;" if error else "color:#096C52;")
+    set_tone(widget, "bad" if error else "ok")
     widget.setText(text)
 
 
@@ -61,9 +66,7 @@ def row(parent=None, spacing=8):
 
 
 def date_control(value=None, *, actual=False):
-    widget = QDateEdit(QDate.fromString(value or date.today().isoformat(), "yyyy-MM-dd"))
-    widget.setCalendarPopup(True)
-    widget.setDisplayFormat("dd/MM/yyyy")
+    widget = calendar_popup(QDateEdit(QDate.fromString(value or date.today().isoformat(), "yyyy-MM-dd")))
     if actual:
         widget.setMaximumDate(QDate.currentDate())
     return widget
@@ -74,7 +77,9 @@ def date_text(widget):
 
 
 def style_dialog(dialog, parent):
-    dialog.setStyleSheet((parent.styleSheet() if parent else "") + "QDialog { background:#F4F7FC; }")
+    # Los diálogos heredan el tema de su ventana. Los que se abren sueltos lo cargan aquí.
+    if parent is None:
+        dialog.setStyleSheet(stylesheet())
     area = QApplication.primaryScreen().availableGeometry()
     dialog.resize(min(dialog.width(), area.width()-30), min(dialog.height(), area.height()-45))
 
@@ -234,15 +239,13 @@ class ContactDialog(QDialog):
         self.setWindowTitle(title)
         self.resize(670, 790 if self.contact.get("erp_id") or self.contact.get("extra") else 715)
         style_dialog(self, parent)
-        layout = column(self, 18)
+        layout = column(self, 22)
         layout.addWidget(label(title, "pageTitle"))
         layout.addWidget(label("Basta el nombre. La ficha quedará en Clientes para el próximo trabajo." if quick else
                                "Para presupuestar basta el nombre. Para facturar, añade el NIF y la dirección.", "muted", wrap=True))
         form_widget = QWidget()
-        form_widget.setObjectName("clientForm")
-        form_widget.setStyleSheet("QWidget#clientForm {background:white;border-radius:8px;}")
         form = QFormLayout(form_widget)
-        form.setVerticalSpacing(9)
+        form.setContentsMargins(2, 6, 12, 6)
         self.fields = {}
         for key, caption in (("name", "Nombre o razón social *"), ("nif", "CIF/NIF"), ("code", "Código cliente"),
                              ("address", "Dirección completa"), ("email", "Correo electrónico"), ("phone", "Teléfono"),
@@ -264,16 +267,16 @@ class ContactDialog(QDialog):
         form.addRow("Plazo de pago", self.days)
         presets = row()
         for days in (0, 60, 90, 120):
-            presets.addWidget(button(f"{days} días", lambda _=False, n=days: self.days.setValue(n), role="small"))
+            presets.addWidget(button(f"{days} días", lambda _=False, n=days: self.days.setValue(n), role="small"), 1)
         form.addRow("", presets)
-        self.active = QCheckBox("Cliente activo para presupuestar")
+        self.active = CheckBox("Cliente activo para presupuestar")
         self.active.setChecked(bool(self.contact.get("active", True)))
         form.addRow("", self.active)
+        tidy_form(form)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(form_widget)
         if quick:
-            form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
             self.more = more = button("Añadir datos de contacto y facturación", role="small", symbol="plus")
             more.setCheckable(True)
             more.setAutoDefault(False)
@@ -285,7 +288,7 @@ class ContactDialog(QDialog):
                 more.setText("Ocultar datos opcionales" if show else "Añadir datos de contacto y facturación")
                 more.setIcon(icon("minus" if show else "plus"))
                 area = self.screen().availableGeometry()
-                self.resize(min(670 if show else 575, area.width()-30), min(760 if show else 332, area.height()-50))
+                self.resize(min(670 if show else 575, area.width()-30), min(760 if show else 340, area.height()-50))
                 if self.isVisible():
                     self.move(area.center() - self.rect().center())
 
@@ -376,18 +379,22 @@ class ContactsPage(QWidget):
         super().__init__()
         self.window, self.business = window, window.business
         layout = column(self, 18, 12)
-        top = row()
-        top.addWidget(label("Clientes", "pageTitle"), 1)
+        self.count = label("", "subtitle")
         self.import_button = button("Importar clientes", symbol="file-spreadsheet")
         sources = QMenu(self.import_button)
         sources.addAction("Elegir un archivo…", self.import_contacts)
         sources.addAction("Elegir la carpeta de EBP…", self.import_ebp_folder)
         self.import_button.setMenu(sources)
-        top.addWidget(self.import_button)
-        top.addWidget(button("Nuevo cliente", self.new_contact, symbol="plus", role="primary"))
-        layout.addLayout(top)
+        layout.addLayout(page_header(label("Clientes", "pageTitle"), self.count, (
+            self.import_button, button("Nuevo cliente", self.new_contact, symbol="plus", role="primary"))))
+        self.notice = label("", "success", wrap=True)
+        self.notice.hide()
+        layout.addWidget(self.notice)
+        panel = card()
+        content = column(panel, 16, 10)
         controls = row()
         self.search = QLineEdit()
+        self.search.addAction(icon("search", "muted", 16), QLineEdit.ActionPosition.LeadingPosition)
         self.search.setPlaceholderText("Nombre, NIF, código, contacto, teléfono o correo…")
         self.search.setAccessibleName("Buscar cliente por nombre, NIF, código, teléfono o correo")
         self.search.setClearButtonEnabled(True)
@@ -399,29 +406,17 @@ class ContactsPage(QWidget):
         self.active_filter.addItems(["Todos", "Activos", "Inactivos"])
         self.active_filter.currentIndexChanged.connect(self.filter)
         controls.addWidget(self.active_filter)
-        layout.addLayout(controls)
-        self.notice = label("", "success", wrap=True)
-        self.notice.hide()
-        layout.addWidget(self.notice)
-        panel = card()
-        content = column(panel, 13, 9)
-        bar = row()
-        self.count = label("", "field")
         self.prev = button("Anterior", lambda: self.display_page(self.page-1), role="small")
         self.next = button("Siguiente", lambda: self.display_page(self.page+1), role="small")
-        bar.addWidget(self.count, 1)
-        bar.addWidget(self.prev)
-        bar.addWidget(self.next)
-        content.addLayout(bar)
-        self.table = DataTable([("Cliente", 270), ("CIF/NIF", 130), ("Código", 101), ("Teléfono", 143), ("Plazo", 90), ("Estado", 90)])
+        controls.addWidget(self.prev)
+        controls.addWidget(self.next)
+        content.addLayout(controls)
+        self.table = DataTable([("Cliente", 270), ("CIF/NIF", 130), ("Código", 101), ("Teléfono", 143), ("Plazo", 90), ("Estado", 100)], status=5, strong=0)
         self.table.setAccessibleName("Clientes. Pulsa Intro para abrir la ficha")
         self.table.doubleClicked.connect(self.edit_contact)
-        self.empty = label("", "muted", wrap=True)
-        self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.empty.setParent(self.table.viewport())
-        self.table.empty_view = self.empty
+        self.empty = self.table.set_empty("user")
         content.addWidget(self.table, 1)
-        self.detail = label("", "field", wrap=True)
+        self.detail = label("", "muted", wrap=True)
         self.detail.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard)
         content.addWidget(self.detail)
         actions = row()
@@ -464,7 +459,7 @@ class ContactsPage(QWidget):
         self.table.fill([(c["name"], c["nif"], c["code"], c["phone"], f"{c['payment_days']} días",
                           "Activo" if c["active"] else "Inactivo") for c in self.shown], [c["id"] for c in self.shown])
         self.empty.setText("No hay coincidencias. Cambia la búsqueda o el filtro." if self.contacts else
-                           "Aquí aparecerán tus clientes.\nCrea una ficha o importa el listado del programa anterior.")
+                           "Aquí aparecerán tus clientes. Crea una ficha o importa el listado del programa anterior.")
         if self.shown:
             self.table.selectRow(selected)
         self.selection_changed()
@@ -548,11 +543,10 @@ class PaymentsDialog(QDialog):
         self.setWindowTitle("Registrar " + self.noun)
         self.resize(700, 560)
         style_dialog(self, parent)
-        outer = column(self, 18)
+        outer = column(self, 22)
         body = QWidget()
-        body.setObjectName("paymentForm")
-        body.setStyleSheet("QWidget#paymentForm { background:#F4F7FC; }")
         layout = column(body)
+        layout.setContentsMargins(2, 0, 12, 2)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(body)
@@ -564,6 +558,7 @@ class PaymentsDialog(QDialog):
         layout.addWidget(self.summary)
         self.form_widget = QWidget()
         form = QFormLayout(self.form_widget)
+        form.setContentsMargins(0, 4, 0, 4)
         self.amount = QLineEdit()
         self.amount.setAccessibleName("Importe recibido en euros" if invoice else "Importe pagado en euros")
         self.paid_on = date_control(actual=True)
@@ -573,6 +568,7 @@ class PaymentsDialog(QDialog):
         form.addRow("Importe recibido (€)" if invoice else "Importe pagado (€)", self.amount)
         form.addRow("Fecha del " + self.noun, self.paid_on)
         form.addRow("Nota (opcional)", self.note)
+        tidy_form(form)
         layout.addWidget(self.form_widget)
         layout.addWidget(label("Se propone el saldo completo. Cámbialo si has recibido solo una parte." if invoice else
                                "Se propone el saldo completo. Puedes registrar un pago parcial.", "muted", wrap=True))
@@ -582,14 +578,14 @@ class PaymentsDialog(QDialog):
         self.save_button = button("Guardar " + self.noun, self.save_entry, role="primary", symbol="device-floppy")
         self.new_button = button("Registrar otro " + self.noun, self.new_entry, symbol="plus")
         self.close_button = button("Terminar", self.accept)
-        bottom.addWidget(self.save_button)
-        bottom.addWidget(self.new_button)
         bottom.addStretch()
         bottom.addWidget(self.close_button)
+        bottom.addWidget(self.new_button)
+        bottom.addWidget(self.save_button)
         outer.addLayout(bottom)
         self.history_button = button("Ver historial", self.toggle_history, role="small", symbol="notes")
         self.history_button.setCheckable(True)
-        layout.addWidget(self.history_button)
+        layout.addWidget(self.history_button, alignment=Qt.AlignmentFlag.AlignLeft)
         self.history = QWidget()
         history = column(self.history)
         self.table = DataTable([("Fecha", 110), ("Importe", 115), ("Tipo", 100), ("Nota", 220)], stretch=3)
@@ -620,7 +616,7 @@ class PaymentsDialog(QDialog):
             self.entries = self.business.receipts(self.invoice["_document_id"])
             self.outstanding = self.business.payment_state(self.invoice)["outstanding"]
         self.summary.setText(f"Pendiente hoy: {format_money(self.outstanding)}")
-        self.summary.setStyleSheet("color:#A43D51;" if self.outstanding > 0 else "color:#096C52;")
+        set_tone(self.summary, "bad" if self.outstanding > 0 else "ok")
         self.table.fill([(display_date(r["paid_on"]) if r["paid_on"] else "Sin fecha", format_money(euros(r["amount"])),
                           "Anticipo" if r.get("kind") == "advance" else self.noun.capitalize(), r["note"]) for r in self.entries],
                         [r["id"] for r in self.entries], numeric=(1,))
@@ -711,18 +707,21 @@ class VersionsDialog(QDialog):
         self.setWindowTitle("Versiones de " + invoice["number"])
         self.resize(640, 400)
         style_dialog(self, parent)
-        layout = column(self, 18)
+        layout = column(self, 22)
         layout.addWidget(label("Versiones de factura", "pageTitle"))
         layout.addWidget(label("Solo la versión vigente cuenta en el resumen. Los PDF anteriores se conservan.", "muted", wrap=True))
         self.versions = store.versions(invoice)
-        self.table = DataTable([("Versión", 75), ("Guardada", 185), ("Total con IVA", 150), ("Estado", 100)], stretch=1)
+        self.table = DataTable([("Versión", 75), ("Guardada", 185), ("Total con IVA", 150), ("Estado", 110)], stretch=1, status=3)
         self.table.fill([(r["_revision"], r["created_at"][:19].replace("T", " "), format_money(invoice_totals(r)["gross"]),
                           "Vigente" if r["_revision"] == invoice["_revision"] else "Anterior") for r in self.versions],
                         [r["_revision"] for r in self.versions], numeric=(2,))
         self.table.doubleClicked.connect(self.open_pdf)
         layout.addWidget(self.table, 1)
-        layout.addWidget(button("Ver PDF de la versión", self.open_pdf, symbol="eye"))
-        layout.addWidget(button("Cerrar", self.accept))
+        actions = row()
+        actions.addWidget(button("Ver PDF de la versión", self.open_pdf, symbol="eye", role="primary"))
+        actions.addStretch()
+        actions.addWidget(button("Cerrar", self.accept))
+        layout.addLayout(actions)
         self.table.selectRow(len(self.versions)-1)
 
     def open_pdf(self, *_):
@@ -738,20 +737,23 @@ class InvoiceDetailsDialog(QDialog):
         self.setWindowTitle("Consultar factura")
         self.resize(730, 510)
         style_dialog(self, parent)
-        layout = column(self, 18)
+        layout = column(self, 22, 12)
         layout.addWidget(label(invoice["number"], "pageTitle"))
-        layout.addWidget(label(invoice["customer"]["name"], "section", wrap=True))
-        layout.addWidget(label(f"Emitida: {display_date(invoice['date'])} · Vence: {display_date(invoice['due_date'])}", "field"))
+        layout.addWidget(label(f"{invoice['customer']['name']}  ·  Emitida el {display_date(invoice['date'])}  ·  "
+                               f"Vence el {display_date(invoice['due_date'])}", "subtitle", wrap=True))
         state = store.business.payment_state(invoice, as_of=as_of)
         total = invoice_totals(invoice)["gross"]
         cutoff = display_date((as_of or date.today()).isoformat())
         if as_of and invoice["date"] > as_of.isoformat():
             layout.addWidget(label("Factura emitida después del periodo consultado. Se muestra por un cobro anterior a su emisión.", "field", wrap=True))
-        layout.addWidget(label(f"Al {cutoff} · Total: {format_money(total)} · Cobrado: {format_money(state['collected'])} · "
-                               f"Pendiente: {format_money(state['outstanding'])}", "costStrong", wrap=True))
+        figures = Stats()
+        figures.set_values([("Total con IVA", format_money(total)), (f"Cobrado al {cutoff}", format_money(state["collected"]), "ok"),
+                            (f"Pendiente al {cutoff}", format_money(state["outstanding"]), "bad" if state["outstanding"] else "")])
+        layout.addWidget(figures)
         today = store.business.payment_state(invoice)
         layout.addWidget(label(f"Hoy: {STATES[today['status']]} · Pendiente: {format_money(today['outstanding'])}", "field", wrap=True))
         self.receipts = DataTable([("Fecha", 115), ("Cobro con IVA", 140), ("Nota / periodo", 360)], stretch=2)
+        self.receipts.set_empty("notes", "Sin cobros registrados. Usa Registrar cobro cuando recibas un importe.").setVisible(False)
         entries = store.business.receipts(invoice["_document_id"])
         self.receipts.fill([(display_date(r["paid_on"]) if r["paid_on"] else "Sin fecha", format_money(euros(r["amount"])),
                             ("Posterior al periodo consultado. " if as_of and r["paid_on"] and r["paid_on"] > as_of.isoformat() else "") + r["note"])
@@ -771,16 +773,11 @@ class InvoicesPage(QWidget):
         self.window, self.store = window, window.invoice_store
         self.records = []
         self.as_of, self.document_ids, self.contact_filter = None, None, None
-        layout = column(self, 16, 8)
-        header = row()
-        titles = column(spacing=3)
-        titles.addWidget(label("Facturas y cobros", "pageTitle"))
+        layout = column(self, 16, 12)
         self.hint = label("Encuentra una factura y registra lo que has cobrado.", "subtitle")
-        titles.addWidget(self.hint)
-        header.addLayout(titles, 1)
-        header.addWidget(button("Borradores", self.drafts, symbol="file-description", role="small"))
-        header.addWidget(button("Actualizar", self.refresh, symbol="refresh", role="small"))
-        layout.addLayout(header)
+        layout.addLayout(page_header(label("Facturas y cobros", "pageTitle"), self.hint, (
+            button("Borradores", self.drafts, symbol="file-description"),
+            button("Actualizar", self.refresh, symbol="refresh"))))
         self.context_panel = QWidget()
         context = row(self.context_panel)
         self.context_label = label("", "costStrong", wrap=True)
@@ -792,25 +789,24 @@ class InvoicesPage(QWidget):
         layout.addWidget(self.context_panel)
         self.context_panel.hide()
         panel = card()
-        content = column(panel, 14)
-        tabs = row()
+        content = column(panel, 16, 12)
+        self.summary = Stats()
+        content.addWidget(self.summary)
         self.quick_filters = {}
-        for caption, status in (("Por cobrar", "Por cobrar"), ("Cobradas", "Pagada"), ("Todas", "Todos los estados"), ("Vencidas", "Vencida")):
-            control = button(caption, lambda _=False, value=status: self.set_status(value), role="filter")
+        for caption, status in (("Por cobrar", "Por cobrar"), ("Vencidas", "Vencida"), ("Cobradas", "Pagada"), ("Todas", "Todos los estados")):
+            control = button(caption, lambda _=False, value=status: self.set_status(value), role="segment")
             control.setCheckable(True)
             self.quick_filters[status] = control
-            tabs.addWidget(control)
-        tabs.addStretch()
-        content.addLayout(tabs)
-        filters = row()
+        filters = row(spacing=10)
+        filters.addWidget(segments(self.quick_filters.values()))
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Buscar cliente, número o CIF/NIF…")
+        self.search.addAction(icon("search", "muted", 16), QLineEdit.ActionPosition.LeadingPosition)
+        self.search.setPlaceholderText("Cliente, número o NIF…")
         self.search.setAccessibleName("Buscar factura")
         filters.addWidget(self.search, 1)
-        self.filter_button = button("Más filtros", self.toggle_filters, role="small")
+        self.filter_button = button("Más filtros", self.toggle_filters)
         self.filter_button.setCheckable(True)
         filters.addWidget(self.filter_button)
-        filters.addWidget(button("Limpiar filtros", self.reset_filters, role="small"))
         content.addLayout(filters)
         self.filter_panel = QWidget()
         extra = row(self.filter_panel)
@@ -826,18 +822,17 @@ class InvoicesPage(QWidget):
             extra.addWidget(control, 1)
         content.addWidget(self.filter_panel)
         self.filter_panel.hide()
-        self.summary = label("", "costStrong", wrap=True)
-        content.addWidget(self.summary)
+        self.filter_state = QWidget()
+        state = row(self.filter_state)
         self.active_filters = label("", "field", wrap=True)
-        content.addWidget(self.active_filters)
-        self.table = DataTable([("Cliente", 245), ("Factura", 152), ("Vencimiento", 110), ("Pendiente con IVA", 142), ("Estado", 116)], stretch=0)
+        state.addWidget(self.active_filters, 1)
+        state.addWidget(button("Limpiar filtros", self.reset_filters, symbol="x", role="link"))
+        content.addWidget(self.filter_state)
+        self.table = DataTable([("Cliente", 245), ("Factura", 152), ("Vencimiento", 110), ("Pendiente con IVA", 148), ("Estado", 134)], stretch=0, status=4, strong=0)
         self.table.setAccessibleName("Facturas ordenadas por vencimiento")
         self.table.doubleClicked.connect(self.view_invoice)
         content.addWidget(self.table, 1)
-        self.empty = label("", "muted", wrap=True)
-        self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.empty.setParent(self.table.viewport())
-        self.table.empty_view = self.empty
+        self.empty = self.table.set_empty("notes")
         actions = row()
         self.pay_button = button("Registrar cobro", self.payments, symbol="plus", role="primary")
         self.view_button = button("Ver factura", self.view_invoice, symbol="eye")
@@ -968,13 +963,15 @@ class InvoicesPage(QWidget):
                           format_money(r["outstanding"]), STATES[r["status"]]) for r in self.shown],
                         [r["invoice"]["_document_id"] for r in self.shown], numeric=(3,))
         for index, item in enumerate(self.shown):
-            self.table.item(index, 3).setForeground(QColor("#A43D51" if item["outstanding"] else "#087454"))
-            self.table.item(index, 4).setForeground(QColor("#087454" if item["status"] == "Pagada" else "#A43D51" if item["overdue"] else "#3155A6"))
+            self.table.item(index, 3).setForeground(color("bad" if item["outstanding"] else "ok"))
         total = lambda field: sum((r[field] for r in self.shown), Decimal(0))
         invoices = "1 factura" if len(self.shown) == 1 else f"{len(self.shown)} facturas"
         self.summary.setVisible(bool(self.shown))
-        self.active_filters.setVisible(bool(self.contact_filter or query or key or period or status not in self.quick_filters))
-        self.summary.setText(f"{invoices} · Pendiente {format_money(total('outstanding'))} · Total {format_money(total('gross'))} · Cobrado {format_money(total('collected'))} · Con IVA")
+        self.filter_state.setVisible(bool(self.contact_filter or query or key or period or status not in self.quick_filters))
+        self.summary.set_values([
+            ("Pendiente", format_money(total("outstanding")), "bad" if total("outstanding") else "ok"),
+            ("Cobrado", format_money(total("collected")), "ok"), ("Total con IVA", format_money(total("gross"))),
+            ("En la lista", invoices)])
         self.active_filters.setText(" · ".join([self.status.currentText(), self.contact_filter["name"] if self.contact_filter else self.customer.currentText(),
                                                 "Emisión: " + self.period.currentText()] + ([f'Búsqueda: {self.search.text()}'] if query else [])))
         for value, control in self.quick_filters.items():
@@ -982,7 +979,7 @@ class InvoicesPage(QWidget):
         count = sum(r["overdue"] for r in rows)
         self.quick_filters["Vencida"].setText(f"Vencidas ({count})")
         self.empty.setVisible(not self.shown)
-        self.empty.setText("No hay facturas con estos filtros. Pulsa Limpiar filtros para volver a Por cobrar." if self.records else
+        self.empty.setText("No hay facturas con estos filtros. Prueba con otra búsqueda o con otro estado." if self.records else
                            "Todavía no hay facturas. Guarda un presupuesto y pulsa Facturar.")
         if self.contact_filter and not self.shown:
             self.empty.setText("No hay facturas de este cliente con los filtros elegidos.")
@@ -1079,14 +1076,17 @@ class DraftsDialog(QDialog):
         self.setWindowTitle("Borradores de factura")
         self.resize(760, 450)
         style_dialog(self, parent)
-        layout = column(self, 18)
+        layout = column(self, 22)
         layout.addWidget(label("Borradores", "pageTitle"))
-        self.table = DataTable([("Factura", 160), ("Cliente", 300), ("Edición", 150)], stretch=1)
+        self.table = DataTable([("Factura", 160), ("Cliente", 300), ("Edición", 150)], stretch=1, strong=1)
+        self.table.set_empty("file-description", "No hay borradores pendientes. Los que guardes desde el editor aparecerán aquí.")
         self.table.doubleClicked.connect(self.open_draft)
         layout.addWidget(self.table, 1)
         actions = row()
-        actions.addWidget(button("Continuar edición", self.open_draft, symbol="pencil", role="primary"))
-        actions.addWidget(button("Descartar borrador", self.discard, symbol="trash"))
+        self.actions = (button("Continuar edición", self.open_draft, symbol="pencil", role="primary"),
+                        button("Descartar borrador", self.discard, symbol="trash"))
+        for action in self.actions:
+            actions.addWidget(action)
         actions.addStretch()
         actions.addWidget(button("Cerrar", self.accept))
         layout.addLayout(actions)
@@ -1105,7 +1105,9 @@ class DraftsDialog(QDialog):
                 errors.append(str(exc))
         self.table.fill([(r["number"], r["customer"]["name"], f"Revisión de v{r['_revision']}" if r.get("_revision") else "Nueva factura")
                          for _, r in self.drafts_list], [key for key, _ in self.drafts_list])
-        self.message.setText("\n".join(errors) if errors else "No hay borradores pendientes." if not self.drafts_list else "Los borradores no se incluyen en facturación ni cobros.")
+        self.message.setText("\n".join(errors) if errors else "" if not self.drafts_list else "Los borradores no se incluyen en facturación ni cobros.")
+        for action in self.actions:
+            action.setEnabled(bool(self.drafts_list))
         if self.drafts_list:
             self.table.selectRow(0)
 
@@ -1136,17 +1138,17 @@ class ExpenseDialog(QDialog):
         selected = month_start(selected)
         value = expense or {}
         self.setWindowTitle("Cambiar gasto mensual" if series else "Gasto de empresa")
-        self.resize(580, 590)
+        self.resize(600, 600)
         style_dialog(self, parent)
-        layout = column(self, 18)
+        layout = column(self, 22)
         layout.addWidget(label("Gasto de empresa", "pageTitle"))
-        layout.addWidget(label("Introduce el importe y la fecha. Puedes añadir más detalles si los necesitas.", "field", wrap=True))
+        layout.addWidget(label("Introduce el importe y la fecha. Puedes añadir más detalles si los necesitas.", "muted", wrap=True))
         form_widget = QWidget()
-        form_widget.setObjectName("expenseForm")
-        form_widget.setStyleSheet("QWidget#expenseForm { background:#F4F7FC; }")
         form = QFormLayout(form_widget)
+        form.setContentsMargins(2, 4, 12, 4)
         self.extra_fields = QWidget()
         extra = QFormLayout(self.extra_fields)
+        extra.setContentsMargins(0, 0, 0, 0)
         self.description = QLineEdit(value.get("description", ""))
         self.description.setAccessibleName("Concepto del gasto")
         form.addRow("Concepto *", self.description)
@@ -1177,11 +1179,11 @@ class ExpenseDialog(QDialog):
         form.addRow("Fecha del gasto", self.issued)
         self.due = date_control(value.get("due_on", default_date.isoformat()))
         extra.addRow("Fecha de vencimiento", self.due)
-        self.monthly = QCheckBox("Repetir automáticamente cada mes")
+        self.monthly = CheckBox("Repetir automáticamente cada mes")
         self.monthly.setChecked(series)
         self.monthly.setEnabled(expense is None)
         extra.addRow("", self.monthly)
-        self.end_enabled = QCheckBox("Último mes (opcional)")
+        self.end_enabled = CheckBox("Último mes (opcional)")
         self.end = date_control(selected.isoformat())
         self.end.setDisplayFormat("MM/yyyy")
         self.repeat_fields = QWidget()
@@ -1194,7 +1196,7 @@ class ExpenseDialog(QDialog):
         self.end_enabled.setEnabled(expense is None)
         self.repeat_fields.setVisible(series)
         self.monthly.toggled.connect(self.repeat_fields.setVisible)
-        self.paid = QCheckBox("Ya está pagado: registrar el importe completo")
+        self.paid = CheckBox("Ya está pagado: registrar el importe completo")
         self.paid_on = date_control(actual=True)
         self.paid.setEnabled(expense is None)
         form.addRow("", self.paid)
@@ -1216,6 +1218,9 @@ class ExpenseDialog(QDialog):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         scroll.setMinimumHeight(220)
+        paid_form.setContentsMargins(0, 0, 0, 0)
+        for part in (form, extra, paid_form):
+            tidy_form(part)
         scroll.setWidget(form_widget)
         layout.addWidget(scroll, 1)
         if expense:
@@ -1279,74 +1284,160 @@ class ExpenseDialog(QDialog):
 
 
 class TrendChart(QWidget):
+    """Columnas mensuales de facturación y gastos. Al señalar un mes se leen sus importes."""
+    SERIES = (("sales", "Facturado", "blue600"), ("expenses", "Gastos", "badMark"))
+
     def __init__(self):
         super().__init__()
-        self.values = []
-        self.setMinimumHeight(190)
-        self.setAccessibleName("Evolución anual. Barras azules: facturado sin IVA; rojas: gastos de empresa sin IVA. Los valores también están en la tabla Evolución.")
+        self.values, self.current, self.hovered = [], None, None
+        self.setMinimumHeight(150)
+        self.setMouseTracking(True)
+        self.setAccessibleName("Evolución anual. Barras azules: facturado sin IVA. Barras granates: gastos de empresa sin IVA. Los valores también están en la tabla Evolución.")
 
-    def set_values(self, values):
-        self.values = values
+    def set_values(self, values, current=None):
+        self.values, self.current = values, current
+        self.update()
+
+    def _area(self):
+        return QRectF(58, 10, max(100, self.width()-62), max(60, self.height()-38))
+
+    def _scale(self):
+        """Tope y paso redondos, con un máximo de cuatro tramos."""
+        maximum = max([1.0] + [float(r[key]) for r in self.values for key, *_ in self.SERIES])
+        size = 10 ** (len(str(int(maximum))) - 1)
+        step = next(size*n for n in (.25, .5, 1, 2, 2.5, 5) if maximum / (size*n) <= 4)
+        ticks = 1
+        while step * ticks < maximum:
+            ticks += 1
+        return step, ticks
+
+    def mouseMoveEvent(self, event):
+        area = self._area()
+        index = int((event.position().x()-area.left()) // (area.width()/12))
+        hovered = index if 0 <= index < len(self.values) and not self.values[index]["future"] else None
+        if hovered != self.hovered:
+            self.hovered = hovered
+            self.update()
+
+    def leaveEvent(self, event):
+        super().leaveEvent(event)
+        self.hovered = None
         self.update()
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        area = QRectF(64, 12, max(100, self.width()-78), max(70, self.height()-42))
-        maximum = max([1.0] + [float(r[key]) for r in self.values for key in ("sales", "expenses")]) * 1.15
-        for step in range(4):
-            y = area.bottom() - step/3*area.height()
-            painter.setPen(QPen(QColor("#E5EDF9"), 1))
-            painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y))
-            painter.setPen(QColor("#7386BA"))
-            value = maximum * step/3
-            caption = f"{value/1000:.1f} k€" if maximum >= 1000 else f"{value:.0f} €"
-            painter.drawText(QRectF(0, y-8, 57, 16), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, caption)
-        width = area.width()/12
-        for index, value in enumerate(self.values):
-            x = area.left()+width*index
-            for key, offset, color in (("sales", .18, "#377AF2"), ("expenses", .51, "#DD8796")):
-                height = float(value[key])/maximum*area.height()
-                painter.setPen(Qt.PenStyle.NoPen)
-                painter.setBrush(QColor(color))
-                painter.drawRoundedRect(QRectF(x+width*offset, area.bottom()-height, width*.25, height), 2, 2)
-            painter.setPen(QColor("#ACBAD6" if value["future"] else "#6079AB"))
-            painter.drawText(QRectF(x, area.bottom()+8, width, 20), Qt.AlignmentFlag.AlignCenter, MONTHS[index][:3])
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            font = QFont(self.font())
+            font.setPixelSize(13)
+            painter.setFont(font)
+            area = self._area()
+            step, ticks = self._scale()
+            thousands = step * ticks >= 10000
+            for tick in range(ticks+1):
+                y = round(area.bottom() - tick/ticks*area.height()) + .5
+                painter.setPen(QPen(color("track" if not tick else "line"), 1))
+                painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y))
+                amount = step * tick
+                caption = f"{amount/1000:g} k€".replace(".", ",") if thousands and tick else f"{amount:,.0f} €".replace(",", ".")
+                painter.setPen(color("muted"))
+                painter.drawText(QRectF(0, y-9, area.left()-8, 18), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, caption)
+            slot = area.width()/12
+            bar = min(20, slot*.3)
+            for index, value in enumerate(self.values):
+                x = area.left()+slot*index
+                if index == self.hovered:
+                    painter.fillRect(QRectF(x+2, area.top(), slot-4, area.height()), color("blue100"))
+                for position, (key, _, tint) in enumerate(self.SERIES):
+                    height = float(value[key])/(step*ticks)*area.height()
+                    if height <= 0:
+                        continue
+                    height = max(2, height)
+                    left = x+slot/2-bar-1+position*(bar+2)
+                    radius = min(4, height, bar/2)
+                    # Extremo redondeado y base recta sobre el eje.
+                    shape = QPainterPath(QPointF(left, area.bottom()))
+                    shape.lineTo(left, area.bottom()-height+radius)
+                    shape.quadTo(left, area.bottom()-height, left+radius, area.bottom()-height)
+                    shape.lineTo(left+bar-radius, area.bottom()-height)
+                    shape.quadTo(left+bar, area.bottom()-height, left+bar, area.bottom()-height+radius)
+                    shape.lineTo(left+bar, area.bottom())
+                    painter.fillPath(shape, color(tint))
+                font.setWeight(QFont.Weight.Bold if value["month"] == self.current else QFont.Weight.Normal)
+                painter.setFont(font)
+                painter.setPen(color("blue600" if value["month"] == self.current else "border" if value["future"] else "muted"))
+                painter.drawText(QRectF(x, area.bottom()+7, slot, 20), Qt.AlignmentFlag.AlignCenter, MONTHS[index][:3])
+            if self.hovered is not None:
+                self._reading(painter, area, slot, font)
+
+    def _reading(self, painter, area, slot, font):
+        value = self.values[self.hovered]
+        strong = QFont(font)
+        strong.setWeight(QFont.Weight.DemiBold)
+        font.setWeight(QFont.Weight.Normal)
+        lines = [(caption, format_money(value[key]), tint) for key, caption, tint in self.SERIES]
+        metrics = QFontMetrics(strong)
+        width = max(metrics.horizontalAdvance(f"{caption}  {amount}") for caption, amount, _ in lines) + 54
+        center = area.left()+slot*(self.hovered+.5)
+        left = center+slot/2+4 if center+slot/2+4+width <= area.right() else center-slot/2-4-width
+        box = QRectF(left, area.top()+2, width, 74)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(color("blue900"))
+        painter.drawRoundedRect(box, 9, 9)
+        painter.setPen(color("blue200"))
+        painter.setFont(font)
+        painter.drawText(box.adjusted(12, 7, -12, 0), Qt.AlignmentFlag.AlignTop, MONTHS[self.hovered])
+        for index, (caption, amount, tint) in enumerate(lines):
+            line = QRectF(box.left()+12, box.top()+28+index*20, width-24, 20)
+            painter.setPen(QPen(color("paper", 150), 1))
+            painter.setBrush(color(tint))
+            painter.drawRoundedRect(QRectF(line.left(), line.center().y()-5, 10, 10), 3, 3)
+            painter.setPen(color("paper"))
+            painter.setFont(font)
+            painter.drawText(line.adjusted(17, 0, 0, 0), Qt.AlignmentFlag.AlignVCenter, caption)
+            painter.setFont(strong)
+            painter.drawText(line, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, amount)
+
+
+class Swatch(QWidget):
+    """Muestra de color de la leyenda. El nombre de la serie va siempre al lado, en tinta."""
+    def __init__(self, tint):
+        super().__init__()
+        self.tint = tint
+        self.setFixedSize(12, 12)
+
+    def paintEvent(self, event):
+        with QPainter(self) as painter:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(color(self.tint))
+            painter.drawRoundedRect(QRectF(1, 1, 10, 10), 3, 3)
 
 
 class DashboardPage(QWidget):
     def __init__(self, window):
         super().__init__()
         self.window, self.store = window, window.invoice_store
-        layout = column(self, 16, 8)
-        heading = row()
-        titles = column(spacing=3)
+        layout = column(self, 16, 12)
         self.heading = label("Resumen mensual", "pageTitle")
-        self.caption = label("Qué ha pasado en el periodo y qué queda pendiente.", "subtitle", wrap=True)
-        titles.addWidget(self.heading)
-        titles.addWidget(self.caption)
-        heading.addLayout(titles, 1)
+        self.period_label = label("", "subtitle", wrap=True)
+        self.period_mode = QComboBox()
+        self.period_mode.addItems(["Este mes", "Otro mes", "Acumulado del año"])
+        self.period_mode.setAccessibleName("Periodo del resumen y los gastos")
         self.year = QSpinBox()
         self.year.setRange(2000, 2100)
         self.year.setValue(date.today().year)
-        self.year.setFixedWidth(120)
+        self.year.setFixedWidth(132)
         self.year.setAccessibleName("Año del resumen")
         self.month = QComboBox()
         self.month.addItems(MONTHS)
         self.month.setCurrentIndex(date.today().month-1)
         self.month.setAccessibleName("Mes del resumen")
-        heading.addWidget(self.month)
-        heading.addWidget(self.year)
-        layout.addLayout(heading)
-        controls = row()
-        self.period_mode = QComboBox()
-        self.period_mode.addItems(["Este mes", "Otro mes", "Acumulado del año"])
-        self.period_mode.setAccessibleName("Periodo del resumen y los gastos")
-        controls.addWidget(self.period_mode)
-        self.period_label = label("", "field", wrap=True)
-        controls.addWidget(self.period_label, 1)
-        controls.addWidget(button("Actualizar", self.refresh, symbol="refresh", role="small"))
-        layout.addLayout(controls)
+        self.refresh_button = button("", self.refresh, symbol="refresh")
+        self.refresh_button.setAccessibleName("Actualizar")
+        self.refresh_button.setToolTip("Actualizar")
+        self.refresh_button.setFixedWidth(44)
+        layout.addLayout(page_header(self.heading, self.period_label,
+                                     (self.period_mode, self.month, self.year, self.refresh_button)))
         self.tabs = QTabWidget()
         self.tabs.setObjectName("managementTabs")
         self.tabs.tabBar().hide()
@@ -1355,102 +1446,112 @@ class DashboardPage(QWidget):
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         summary = QWidget()
-        summary.setObjectName("dashboardContent")
-        content = column(summary, 12, 12)
+        content = column(summary, 0, 14)
+        content.setContentsMargins(0, 0, 0, 4)
         self.scroll.setWidget(summary)
         summary.setAutoFillBackground(False)
         self.scroll.viewport().setAutoFillBackground(False)
         self.tabs.addTab(self.scroll, "Visión del negocio")
-        self.period_heading = label("En este periodo", "section")
-        content.addWidget(self.period_heading)
-        metrics = QGridLayout()
-        metrics.setSpacing(10)
+        self.metric_grid = QGridLayout()
+        self.metric_grid.setSpacing(14)
         self.metrics = {}
         self.metric_tiles = {}
-        for index, (key, caption, sub, role) in enumerate((
-            ("sales", "Facturado", "Sin IVA · facturas emitidas", "card"),
-            ("cash", "Cobros recibidos", "Con IVA · pueden ser de otras facturas", "profit"),
-            ("expense_base", "Gastos de empresa", "Sin IVA · gastos de este periodo", "expense"),
-        )):
-            tile = card(role)
-            tile_layout = column(tile, 13, 3)
-            tile_layout.addWidget(label(caption, "costStrong"))
-            value = label("—", "expenseValue" if role == "expense" else "profitValue" if role == "profit" else "metricValue")
+        for key, caption, sub, role, link in (
+            ("sales", "Facturado", "Sin IVA", "metricValue", "Ver facturas"),
+            ("cash", "Cobros recibidos", "Con IVA", "cashValue", "Ver cobros"),
+            ("expense_base", "Gastos de empresa", "Sin IVA", "expenseValue", "Ver gastos"),
+            ("outstanding", "Pendiente de cobro", "Con IVA, incluye meses anteriores", "expenseValue", "Ver pendientes"),
+        ):
+            tile = card()
+            tile_layout = column(tile, 14, 2)
+            tile_layout.setContentsMargins(16, 12, 12, 8)
+            heading_label = label(caption, "field")
+            tile_layout.addWidget(heading_label)
+            value = label("—", role)
             value.setAccessibleName(caption)
             tile_layout.addWidget(value)
-            tile_layout.addWidget(label(sub, "muted", wrap=True))
-            link = "Ver facturas" if key == "sales" else "Ver cobros" if key == "cash" else "Ver gastos"
-            tile_layout.addWidget(button(link, lambda _=False, k=key: self.show_metric_detail(k), role="small"))
-            metrics.addWidget(tile, index//3, index % 3)
+            note = label(sub, "statCaption", wrap=True)
+            note.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+            tile_layout.addWidget(note, 1)
+            command = self.open_pending if key == "outstanding" else lambda _=False, k=key: self.show_metric_detail(k)
+            action = button(link, command, role="link")
+            action.setContentsMargins(0, 0, 0, 0)
+            tile_layout.addWidget(action, alignment=Qt.AlignmentFlag.AlignLeft)
             self.metrics[key] = value
             self.metric_tiles[key] = tile
-        content.addLayout(metrics)
-        balances = row(spacing=10)
-        debt = card("expense")
-        debt_layout = column(debt, 13, 5)
-        self.debt_heading = label("Pendiente a esta fecha", "section", wrap=True)
-        debt_layout.addWidget(self.debt_heading)
-        self.metrics["outstanding"] = label("", "expenseValue")
-        debt_layout.addWidget(self.metrics["outstanding"])
-        self.metrics["overdue"] = label("", "expenseStrong", wrap=True)
-        debt_layout.addWidget(self.metrics["overdue"])
-        debt_layout.addWidget(label("Con IVA · incluye facturas de meses anteriores", "muted", wrap=True))
-        debt_layout.addWidget(button("Ver pendientes", self.open_pending, role="small"))
-        balances.addWidget(debt, 1)
-        result = card("profit")
-        result_layout = column(result, 13, 5)
+            if key == "outstanding":
+                self.debt_heading, self.metrics["overdue"] = heading_label, note
+        content.addLayout(self.metric_grid)
+        self.middle = QGridLayout()
+        self.middle.setSpacing(14)
+        self.chart_panel = card()
+        chart_layout = column(self.chart_panel, 16, 8)
+        chart_header = row()
+        chart_header.addWidget(label("Ventas y gastos de empresa", "section"), 1)
+        for caption, tint in (("Facturado", "blue600"), ("Gastos", "badMark")):
+            chart_header.addWidget(Swatch(tint))
+            chart_header.addWidget(label(caption, "statCaption"))
+        chart_layout.addLayout(chart_header)
+        self.chart = TrendChart()
+        chart_layout.addWidget(self.chart, 1)
+        chart_layout.addWidget(label("Importes sin IVA. No descuenta la producción ni representa el beneficio.", "statCaption", wrap=True))
+        self.result_panel = card("profit")
+        result_layout = column(self.result_panel, 16, 4)
         result_layout.addWidget(label("Resultado estimado", "section"))
         self.metrics["result"] = label("", "profitValue")
-        self.metric_tiles["result"] = result
+        self.metrics["result"].setStyleSheet("font-size:27px;")
+        self.metric_tiles["result"] = self.result_panel
         result_layout.addWidget(self.metrics["result"])
-        self.result_formula = label("", "field", wrap=True)
+        result_layout.addSpacing(4)
+        self.result_lines = {}
+        for key, caption in (("sales", "Facturado"), ("production", "Producción estimada"), ("expense_base", "Gastos de empresa")):
+            result_layout.addWidget(card("divider"))
+            line = row()
+            line.setContentsMargins(0, 3, 0, 3)
+            line.addWidget(label(caption, "muted"), 1)
+            self.result_lines[key] = label("", "field")
+            line.addWidget(self.result_lines[key])
+            result_layout.addLayout(line)
         self.result_warning = label("", "expenseStrong", wrap=True)
-        result_layout.addWidget(self.result_formula)
         result_layout.addWidget(self.result_warning)
-        result_layout.addWidget(label("Sin IVA · estimación, no beneficio contable definitivo", "muted", wrap=True))
-        balances.addWidget(result, 2)
-        content.addLayout(balances)
-        self.detail_button = button("Ver detalle y evolución", self.toggle_details, symbol="chart-bar")
+        result_layout.addStretch()
+        result_layout.addWidget(label("Sin IVA. Es una estimación, no el beneficio contable.", "statCaption", wrap=True))
+        content.addLayout(self.middle, 1)
+        for panel in (self.chart_panel, self.result_panel):
+            panel.setMaximumHeight(410)
+        self.columns = None
+        self.arrange()
+        self.detail_button = button("Ver detalle y evolución", self.toggle_details, symbol="list")
         self.detail_button.setCheckable(True)
-        content.addWidget(self.detail_button)
+        content.addWidget(self.detail_button, alignment=Qt.AlignmentFlag.AlignLeft)
         self.detail_panel = QWidget()
         detail_content = column(self.detail_panel)
         content.addWidget(self.detail_panel)
-        self.explanation = label("", "muted", wrap=True)
-        detail_content.addWidget(self.explanation)
-        chart_panel = card()
-        chart_layout = column(chart_panel, 14, 6)
-        chart_header = row()
-        chart_header.addWidget(label("Ventas y gastos de empresa", "section"), 1)
-        chart_header.addWidget(label("● Facturado sin IVA", "blueText"))
-        chart_header.addWidget(label("● Gastos sin IVA", "expenseText"))
-        chart_layout.addLayout(chart_header)
-        self.chart = TrendChart()
-        chart_layout.addWidget(self.chart)
-        chart_layout.addWidget(label("Sin IVA. El gráfico no descuenta producción y no representa el beneficio.", "muted", wrap=True))
         details = card()
-        detail_layout = column(details, 14)
+        detail_layout = column(details, 16)
         detail_layout.addWidget(label("Detalle del periodo y de los pendientes", "section"))
         self.details = QTabWidget()
-        self.details.setMinimumHeight(230)
-        self.debts = DataTable([("Empresa cliente", 230), ("Facturas", 65), ("Por cobrar +IVA", 140), ("Vencido +IVA", 140)], stretch=0)
+        self.details.setMinimumHeight(260)
+        self.debts = DataTable([("Empresa cliente", 230), ("Facturas", 90), ("Por cobrar +IVA", 146), ("Vencido +IVA", 146)], stretch=0, strong=0)
         self.debts.doubleClicked.connect(self.open_customer)
         self.details.addTab(self.debts, "Por empresa")
         self.aging = DataTable([("Antigüedad del vencimiento", 250), ("Pendiente con IVA", 180)], stretch=0)
         self.details.addTab(self.aging, "Antigüedad")
         self.forecast = DataTable([("Desde la fecha de corte", 250), ("Cobros previstos +IVA", 180)], stretch=0)
         self.details.addTab(self.forecast, "Próximos 120 días")
-        self.dues = DataTable([("Factura", 140), ("Empresa", 250), ("Vence", 100), ("Pendiente +IVA", 130)], stretch=1)
+        self.dues = DataTable([("Factura", 156), ("Empresa", 250), ("Vence", 110), ("Pendiente +IVA", 140)], stretch=1, strong=1)
         self.dues.doubleClicked.connect(self.open_due)
         self.details.addTab(self.dues, "Facturas pendientes")
         self.evolution = DataTable([("Mes", 150), ("Facturado sin IVA", 180), ("Gastos sin IVA", 180)], stretch=0)
         self.details.addTab(self.evolution, "Evolución")
-        self.issued = DataTable([("Factura", 140), ("Empresa", 250), ("Fecha", 100), ("Venta sin IVA", 130)], stretch=1)
+        self.issued = DataTable([("Factura", 156), ("Empresa", 250), ("Fecha", 110), ("Venta sin IVA", 140)], stretch=1, strong=1)
         self.issued.doubleClicked.connect(lambda: self.open_document(self.issued.selected_id()))
         self.details.addTab(self.issued, "Facturado")
-        self.cash = DataTable([("Fecha cobro", 100), ("Factura", 140), ("Empresa", 250), ("Cobro con IVA", 130)], stretch=2)
+        self.cash = DataTable([("Fecha cobro", 116), ("Factura", 156), ("Empresa", 250), ("Cobro con IVA", 140)], stretch=2, strong=2)
         self.cash.doubleClicked.connect(lambda: self.open_document(self.cash.selected_id()))
         self.details.addTab(self.cash, "Cobros")
+        for table in (self.debts, self.dues, self.issued, self.cash):
+            table.set_empty("notes", "Sin movimientos en este periodo. Elige otro mes o el acumulado del año.")
         detail_layout.addWidget(self.details)
         actions = row()
         self.open_detail_button = button("Abrir factura seleccionada", self.open_detail, symbol="folder", role="small")
@@ -1458,10 +1559,11 @@ class DashboardPage(QWidget):
         self.details.currentChanged.connect(self.update_detail_action)
         actions.addStretch()
         detail_layout.addLayout(actions)
+        self.explanation = label("", "muted", wrap=True)
+        detail_layout.addWidget(self.explanation)
         detail_content.addWidget(details)
-        detail_content.addWidget(chart_panel)
-        self.detail_panel.hide()
         content.addStretch()
+        self.detail_panel.hide()
         self._expenses_tab()
         self.tabs.currentChanged.connect(self.show_heading)
         self.message = label("", "expenseText", wrap=True)
@@ -1471,10 +1573,28 @@ class DashboardPage(QWidget):
         self.period_mode.currentIndexChanged.connect(self.change_period_mode)
         self.month.activated.connect(lambda: self.period_mode.setCurrentIndex(1) if self.period_mode.currentIndex() == 0 else None)
 
+    def arrange(self):
+        """Cuatro indicadores en fila, o dos por fila y paneles apilados cuando falta ancho."""
+        columns = 2 if self.width() < 800 else 4
+        if columns == self.columns:
+            return
+        self.columns = columns
+        for index, key in enumerate(("sales", "cash", "expense_base", "outstanding")):
+            self.metric_grid.addWidget(self.metric_tiles[key], index // columns, index % columns)
+        for index in range(4):
+            self.metric_grid.setColumnStretch(index, int(index < columns))
+        wide = columns == 4
+        self.middle.addWidget(self.chart_panel, 0, 0)
+        self.middle.addWidget(self.result_panel, 0 if wide else 1, 1 if wide else 0)
+        self.middle.setColumnStretch(0, 5)
+        self.middle.setColumnStretch(1, 3 if wide else 0)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.arrange()
+
     def show_heading(self, expenses):
         self.heading.setText("Gastos y pagos" if expenses else "Resumen mensual")
-        self.caption.setText("Registra gastos, vencimientos y pagos del periodo." if expenses
-                             else "Qué ha pasado en el periodo y qué queda pendiente.")
 
     def change_period_mode(self, *_):
         if self.period_mode.currentIndex() == 0:
@@ -1519,38 +1639,41 @@ class DashboardPage(QWidget):
 
     def _expenses_tab(self):
         page = QWidget()
-        page.setObjectName("expenseContent")
-        layout = column(page, 14, 8)
+        outer = column(page, 0)
+        outer.setContentsMargins(0, 0, 0, 4)
+        panel = card()
+        outer.addWidget(panel)
+        layout = column(panel, 16, 12)
         heading = row()
-        heading.addWidget(label("Gastos de empresa", "section"), 1)
+        self.expense_summary = Stats()
+        heading.addWidget(self.expense_summary, 1)
         heading.addWidget(button("Añadir gasto", self.add_expense, symbol="plus", role="primary"))
         layout.addLayout(heading)
-        layout.addWidget(label("Puedes repetir un gasto cada mes y anotar los pagos cuando se hagan.", "muted", wrap=True))
-        self.expense_summary = label("", "expenseStrong", wrap=True)
-        layout.addWidget(self.expense_summary)
-        self.include_planned = QCheckBox("Mostrar también gastos previstos del periodo")
+        self.include_planned = CheckBox("Mostrar también gastos previstos del periodo")
         self.include_planned.toggled.connect(self.refresh_expenses)
         layout.addWidget(self.include_planned)
-        self.expense_table = DataTable([("Concepto", 220), ("Mes", 95), ("Sin IVA", 100),
-                                        ("Pendiente con IVA", 148), ("Estado", 100)], stretch=0)
+        self.expense_table = DataTable([("Concepto", 220), ("Mes", 95), ("Sin IVA", 110),
+                                        ("Pendiente con IVA", 150), ("Estado", 116)], stretch=0, status=4, strong=0)
+        self.expense_table.set_empty("calendar", "Sin gastos en este periodo. Pulsa Añadir gasto. Puedes repetirlo cada mes y anotar los pagos cuando se hagan.")
         self.expense_table.setMinimumHeight(142)
         self.expense_table.doubleClicked.connect(self.edit_expense)
         layout.addWidget(self.expense_table, 1)
         actions = row()
         self.expense_actions = []
-        self.expense_more = button("Más opciones", symbol="dots", role="small")
+        self.expense_more = button("Más opciones", symbol="dots")
         expense_menu = QMenu(self.expense_more)
         self.expense_more.setMenu(expense_menu)
-        for caption, handler, symbol in (("Ver / editar gasto", self.edit_expense, "pencil"), ("Registrar / corregir pago", self.expense_payments, "chart-bar"),
+        for caption, handler, symbol in (("Ver / editar gasto", self.edit_expense, "pencil"), ("Registrar / corregir pago", self.expense_payments, "notes"),
                                         ("Cambiar mensual", self.change_monthly, "refresh"), ("Detener mensual", self.stop_monthly, "x"),
                                         ("Archivar", self.archive_expense, "trash")):
             if len(self.expense_actions) < 2:
-                control = button(caption, handler, symbol=symbol, role="small")
+                control = button(caption, handler, symbol=symbol)
                 actions.addWidget(control)
             else:
                 control = expense_menu.addAction(caption, handler)
             self.expense_actions.append(control)
         actions.addWidget(self.expense_more)
+        actions.addStretch()
         layout.addLayout(actions)
         layout.addWidget(label("El pendiente se calcula al cierre del periodo. Registra cada pago con su fecha real.", "muted", wrap=True))
         self.expense_table.itemSelectionChanged.connect(self.expense_selection_changed)
@@ -1570,18 +1693,16 @@ class DashboardPage(QWidget):
             self.report = monthly_report(self.store, self.selected_month(), ytd=self.period_mode.currentIndex() == 2)
             for key, widget in self.metrics.items():
                 widget.setText(format_money(self.report[key]))
+            for key, widget in self.result_lines.items():
+                widget.setText(("" if key == "sales" else "− ") + format_money(self.report[key]))
             negative = self.report["result"] < 0
-            self.metrics["result"].setStyleSheet("color:#A43D51;" if negative else "color:#096C52;")
-            tile = self.metric_tiles["result"]
-            tile.setProperty("role", "expense" if negative else "profit")
-            tile.style().unpolish(tile)
-            tile.style().polish(tile)
+            set_tone(self.metrics["result"], "bad" if negative else "ok")
+            set_property(self.metric_tiles["result"], "role", "expense" if negative else "profit")
             report = self.report
-            self.period_heading.setText("De enero al mes seleccionado" if report["ytd"] else month_caption(self.selected_month().isoformat()))
             self.debt_heading.setText(f"Pendiente al {display_date(report['cutoff'].isoformat())}")
-            self.metrics["overdue"].setText(f"De este importe, {format_money(report['overdue'])} están vencidos")
-            self.result_formula.setText(f"Facturado {format_money(report['sales'])}\n− Producción estimada {format_money(report['production'])}\n− Gastos de empresa {format_money(report['expense_base'])}")
-            self.period_label.setText(f"{display_date(report['start'].isoformat())} – {display_date(report['cutoff'].isoformat())}" if report["start"] <= report["cutoff"] else "Mes futuro · no incluye movimientos realizados todavía")
+            self.metrics["overdue"].setText(f"Con IVA · {format_money(report['overdue'])} vencidos" if report["overdue"] else "Con IVA · nada vencido")
+            set_tone(self.metrics["overdue"], "bad" if report["overdue"] else "")
+            self.period_label.setText(f"Del {display_date(report['start'].isoformat())} al {display_date(report['cutoff'].isoformat())}" if report["start"] <= report["cutoff"] else "Mes futuro · no incluye movimientos realizados todavía")
             missing = len(report["missing_costs"])
             self.result_warning.setText(f"Estimación incompleta: falta el coste de {missing} factura(s)." if missing else "")
             self.result_warning.setVisible(bool(missing))
@@ -1591,7 +1712,7 @@ class DashboardPage(QWidget):
                 + f"Gastos pagados +IVA: {format_money(report['paid_expenses'])} · Cobros menos pagos de gastos: {format_money(report['cash_movement'])}. "
                 f"Gastos por pagar +IVA: {format_money(report['expense_debt'])}. "
                 "El resultado es orientativo: no incluye otros costes, amortizaciones ni impuestos sobre beneficio; el movimiento no es saldo bancario.")
-            self.chart.set_values(report["trend"])
+            self.chart.set_values(report["trend"], self.selected_month().month)
             self.debts.fill([(r["name"], r["count"], format_money(r["outstanding"]), format_money(r["overdue"])) for r in report["customers"]],
                             [r["key"] for r in report["customers"]], numeric=(1, 2, 3))
             self.aging.fill([(key, format_money(amount)) for key, amount in report["aging"].items()], list(report["aging"]), numeric=(1,))
@@ -1632,15 +1753,16 @@ class DashboardPage(QWidget):
         self.expense_table.fill([(r["description"], r["period"][5:7]+"/"+r["period"][:4], format_money(euros(r["base"])), format_money(euros(r["gross"]-r["paid_at_cutoff"])),
                                  "Previsto" if r["issued_on"] > cutoff else "Pagado" if r["paid_at_cutoff"] == r["gross"] else "Vencido" if r["due_on"] < cutoff else "Parcial" if r["paid_at_cutoff"] else "Pendiente")
                                 for r in self.expenses_shown], [r["id"] for r in self.expenses_shown], numeric=(2, 3))
-        for index in range(len(self.expenses_shown)):
-            for col in (2, 3):
-                self.expense_table.item(index, col).setForeground(QColor("#A43D51"))
+        for index, expense in enumerate(self.expenses_shown):
+            self.expense_table.item(index, 2).setForeground(color("bad"))
+            self.expense_table.item(index, 3).setForeground(color("bad" if expense["gross"] > expense["paid_at_cutoff"] else "ok"))
         base = sum(r["base"] for r in self.expenses_shown)
         due = sum(r["gross"]-r["paid_at_cutoff"] for r in self.expenses_shown)
         count = "1 gasto" if len(self.expenses_shown) == 1 else f"{len(self.expenses_shown)} gastos"
-        self.expense_summary.setText(count +
-            (" · Incluye previsiones" if self.include_planned.isChecked() else "") +
-            f" · Sin IVA {format_money(euros(base))} · Pendiente con IVA {format_money(euros(due))}")
+        self.expense_summary.set_values([
+            ("Gastos sin IVA", format_money(euros(base)), "bad" if base else ""),
+            ("Pendiente de pago con IVA", format_money(euros(due)), "bad" if due else ""),
+            ("En la lista", count + (" con previsiones" if self.include_planned.isChecked() else ""))])
         if self.expenses_shown:
             self.expense_table.selectRow(0)
         self.expense_selection_changed()
@@ -1682,7 +1804,7 @@ class DashboardPage(QWidget):
             dialog = QDialog(self.window)
             dialog.setWindowTitle("Detener repetición mensual")
             style_dialog(dialog, self.window)
-            content = column(dialog, 18)
+            content = column(dialog, 22)
             content.addWidget(label(expense["description"], "section", wrap=True))
             content.addWidget(label("Último mes que quieres mantener", "field"))
             last = date_control(expense["period"]+"-01")

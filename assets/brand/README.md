@@ -2,7 +2,9 @@
 
 - `logo_original.png`: copia intacta del archivo facilitado por el usuario.
 - `logo.png`: versión preparada para la aplicación, PNG con transparencia, 720 × 360 píxeles y 49.601 bytes.
-- Azul de interfaz: `#3155A6`; fondos blancos y gris `#F4F6FB`.
+- `sello.png`: sello recortado de `logo.png`, para el icono de la ventana.
+- `sello-blanco.png` y `rotulo-blanco.png`: sello y nombre en blanco sobre transparencia, recortados de `logo.png` para la barra lateral y la cabecera del precio.
+- Azul de interfaz: `#294E9B`, tomado del sello. La escala completa está en `src/calculadora_costes/theme.py`.
 
 Se utilizó Imagegen integrado para limpiar los bordes y ampliar el logo conservando el sello y el texto «BJC DOVIER SL». Después se redujo y comprimió con Sharp para su uso en pantalla. Se conserva el original para contrastar la identidad.
 

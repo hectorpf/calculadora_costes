@@ -4,12 +4,12 @@ from collections import Counter
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog, QPlainTextEdit,
+from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QPlainTextEdit,
                                QStackedWidget, QWidget)
 
 from .client_import import FIELDS, apply_import, read_ebp_folder, read_source, review
 from .management_ui import column, row, style_dialog
-from .ui_widgets import DataTable, button, card, label, run_task
+from .ui_widgets import CheckBox, DataTable, button, card, label, run_task, set_tone
 
 
 class ClientImportDialog(QDialog):
@@ -62,7 +62,7 @@ class ClientImportDialog(QDialog):
             links.addWidget(control)
         self.attachments.hide()
         content.addWidget(self.attachments)
-        self.columns = DataTable([("Columna del archivo", 210), ("Ejemplo de la primera fila", 290), ("Guardar en", 272)], stretch=1)
+        self.columns = DataTable([("Columna del archivo", 210), ("Ejemplo de la primera fila", 290), ("Guardar en", 272)], stretch=1, strong=0)
         self.columns.setAccessibleName("Asignar columnas del archivo a datos de clientes")
         self.columns.verticalHeader().setDefaultSectionSize(44)
         content.addWidget(self.columns, 1)
@@ -89,7 +89,7 @@ class ClientImportDialog(QDialog):
         for widget in (self.prev, self.interval, self.next):
             filters.addWidget(widget)
         content.addLayout(filters)
-        self.table = DataTable([("Fila", 60), ("Cliente", 212), ("Decisión", 125), ("Motivo o campos que cambian", 335)], stretch=1)
+        self.table = DataTable([("Fila", 60), ("Cliente", 212), ("Decisión", 138), ("Motivo o campos que cambian", 335)], stretch=1, status=2, strong=1)
         self.table.setAccessibleName("Revisión de los clientes antes de importar")
         self.table.setMinimumHeight(78)
         self.columns.setMinimumHeight(82)
@@ -100,7 +100,7 @@ class ClientImportDialog(QDialog):
         self.detail.setAccessibleName("Detalle de la fila seleccionada")
         self.detail.setFixedHeight(52 if compact else 82)
         content.addWidget(self.detail)
-        self.update_box = QCheckBox("Actualizar también las fichas que coinciden")
+        self.update_box = CheckBox("Actualizar también las fichas que coinciden")
         self.update_box.toggled.connect(self.count_selected)
         content.addWidget(self.update_box)
         self.protection = label("Se hará una copia antes de guardar. Las filas «Revisar» se omiten y las celdas vacías conservan el dato anterior.", "muted", wrap=True)
@@ -352,7 +352,7 @@ class ClientImportDialog(QDialog):
         self.proceed.setText("Ver clientes")
         self.proceed.setDefault(True)
         self.protection.setText(f"Importados {self.number} de {len(self.entries)}. La copia anterior está en Mis datos y copias.")
-        self.protection.setStyleSheet("color:#086246; font-weight:600;")
+        set_tone(self.protection, "ok")
         self.protection.setToolTip(str(self.backup))
         self.counts.setText(f"Altas {sum(e.status=='Nuevo' for e in self.entries)}     "
                             f"Actualizaciones {sum(e.status=='Cambio' and update for e in self.entries)}     "

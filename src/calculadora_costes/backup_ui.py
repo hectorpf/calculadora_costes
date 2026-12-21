@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QStandardPaths, QUrl
+from PySide6.QtCore import QStandardPaths, Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox, QScrollArea, QWidget
 
@@ -18,16 +18,15 @@ class DataDialog(QDialog):
         self.setWindowTitle("Mis datos y copias")
         self.resize(695, 650)
         style_dialog(self, window)
-        layout = column(self, 18)
+        layout = column(self, 22)
         layout.addWidget(label("Mis datos y copias", "pageTitle"))
         body = QWidget()
-        body.setObjectName("backupBody")
-        body.setStyleSheet("QWidget#backupBody {background:#F4F7FC;}")
-        content = column(body)
+        content = column(body, spacing=14)
+        content.setContentsMargins(0, 0, 12, 0)
         folder = card()
-        info = column(folder, 14)
+        info = column(folder, 16)
         info.addWidget(label("En este ordenador", "section"))
-        location = label(f"Tus documentos y fichas están en la carpeta «{window.storage_dir.name}».", "field", wrap=True)
+        location = label(f"Tus documentos y fichas están en la carpeta «{window.storage_dir.name}».", "subtitle", wrap=True)
         location.setToolTip(str(window.storage_dir.resolve()))
         info.addWidget(location)
         buttons = row()
@@ -36,27 +35,31 @@ class DataDialog(QDialog):
         automatic = button("Copias automáticas", lambda: self.open_folder(self.local), symbol="database")
         automatic.setEnabled(self.local.is_dir())
         buttons.addWidget(automatic)
+        buttons.addStretch()
         info.addLayout(buttons)
         content.addWidget(folder)
         backup = card()
-        copy = column(backup, 14)
+        copy = column(backup, 16)
         copy.addWidget(label("Copia de seguridad", "section"))
         copy.addWidget(label("Incluye clientes, presupuestos guardados, facturas, cobros, gastos y el Excel de tarifas. "
-                             "Elige un disco externo o una carpeta segura de la empresa.", "field", wrap=True))
+                             "Elige un disco externo o una carpeta segura de la empresa.", "subtitle", wrap=True))
         copy.addWidget(label("Antes de importar clientes se guarda una copia automática en este equipo.", "muted", wrap=True))
         self.create = button("Crear copia en otra carpeta…", self.save, symbol="device-floppy", role="primary")
-        copy.addWidget(self.create)
+        copy.addWidget(self.create, alignment=Qt.AlignmentFlag.AlignLeft)
         if empty_installation(window.business):
             self.recover = button("Recuperar copia de otro equipo…", self.restore, symbol="folder")
-            copy.addWidget(self.recover)
+            copy.addWidget(self.recover, alignment=Qt.AlignmentFlag.AlignLeft)
         else:
             copy.addWidget(label("Para recuperar una copia, abre Gestión en una instalación vacía.", "muted", wrap=True))
         content.addWidget(backup)
-        content.addWidget(label("Catálogo de precios", "section"))
-        content.addWidget(label(window.catalog_path.name + (" · Tarifas de ejemplo" if window.using_sample else ""),
-                                "field", wrap=True))
-        content.addWidget(label("La serie de facturas es DEMO. Revisa las tarifas y los datos de la empresa antes de usar documentos reales.",
-                                "expenseStrong", wrap=True))
+        prices = card()
+        catalog = column(prices, 16)
+        content.addWidget(prices)
+        catalog.addWidget(label("Catálogo de precios", "section"))
+        catalog.addWidget(label(window.catalog_path.name + (" · Tarifas de ejemplo" if window.using_sample else ""),
+                                "subtitle", wrap=True))
+        catalog.addWidget(label("La serie de facturas es DEMO. Revisa las tarifas y los datos de la empresa antes de usar documentos reales.",
+                                "expenseText", wrap=True))
         content.addStretch()
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
