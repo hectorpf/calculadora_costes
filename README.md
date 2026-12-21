@@ -6,6 +6,13 @@ Aplicación de escritorio para Windows x64, versión **0.8.0**. Al abrirla apare
 
 **Antes de trabajar con datos reales**, revisa el Excel de tarifas, los datos de la empresa y las condiciones comerciales. Se incluyen 20 servicios con precios de ejemplo y una serie de facturas DEMO. La conexión con el EBP de la empresa está pendiente de conocer su edición y disponer de una exportación autorizada.
 
+## Descargar desde GitHub
+
+- [BJC Gestión 0.8.0 para Windows (ZIP)](https://github.com/hectorpf/calculadora_costes/releases/download/v0.8.0/BJC-Gestion-0.8.0-Windows.zip)
+- [Instalador MSI](https://github.com/hectorpf/calculadora_costes/releases/download/v0.8.0/Instalar-BJC-Gestion-0.8.0.msi)
+- [Puente MCP para EBP](https://github.com/hectorpf/calculadora_costes/releases/download/v0.8.0/BJC-EBP-MCP-0.8.0.zip)
+- [Versiones anteriores](https://github.com/hectorpf/calculadora_costes/releases)
+
 ## Instalar en el ordenador
 
 1. Si recibes el [paquete ZIP para Windows](dist/BJC-Gestion-0.8.0-Windows.zip), pulsa **Extraer todo**. Abre [Instalar-BJC-Gestion-0.8.0.msi](dist/Instalar-BJC-Gestion-0.8.0.msi) con doble clic. Es una compilación local sin firma digital. Comprueba el origen del paquete antes de instalarlo.
