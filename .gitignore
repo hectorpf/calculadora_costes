@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-ebp/
+.venv-build/
+venv/
+/work/
+/build/
+/dist/
+*.egg-info/
+*.inspect.ndjson
+/data/*.csv
+/data/*.xlsx
+!/data/productos_sinteticos.xlsx
+/output/*
+!/output/.gitkeep

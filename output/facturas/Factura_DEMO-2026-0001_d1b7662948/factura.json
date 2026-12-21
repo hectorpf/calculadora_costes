@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "budget_id": "P-20260930-C384E052",
+  "number": "DEMO-2026-0001",
+  "currency": "EUR",
+  "synthetic": true,
+  "date": "2026-09-30",
+  "due_date": "2026-11-29",
+  "shipping_date": "2026-09-30",
+  "payment_method": "Transferencia 60 días",
+  "advances": "0.00",
+  "customer": {
+    "name": "Villamagna",
+    "address": "hotel villa",
+    "nif": "982743892739y",
+    "code": "VLL"
+  },
+  "company": {
+    "nombre_empresa": "BJC DOVIER S.L.",
+    "direccion": "C/ CORMORANES, 14 POL. IND. LA ESTACION",
+    "localidad": "28320  PINTO",
+    "telefono": "916423041",
+    "fax": "",
+    "email": "dovier@bjcdovier.com",
+    "pie_registro": "Inscrita en el Registro Mercantil de Madrid al Tomo 15713, Folio  177, Seccion8, Hoja M264843.        CIF/NIF : B82730557",
+    "pie_contacto": "email : dovier@bjcdovier.com      N° IVA intracomunitario : ESB82730557      Codigo CNAE : C181",
+    "nif": "B82730557"
+  },
+  "lines": [
+    {
+      "kind": "service",
+      "code": "EN001",
+      "description": "Rústica fresada",
+      "quantity": "500.00",
+      "unit_price": "2.3125",
+      "vat": "21.00"
+    },
+    {
+      "kind": "service",
+      "code": "",
+      "description": "Preparación · Rústica fresada",
+      "quantity": "1.00",
+      "unit_price": "118.7500",
+      "vat": "21.00"
+    },
+    {
+      "kind": "service",
+      "code": "EN003",
+      "description": "Tapa dura cartoné",
+      "quantity": "500.00",
+      "unit_price": "6.7500",
+      "vat": "21.00"
+    },
+    {
+      "kind": "service",
+      "code": "",
+      "description": "Preparación · Tapa dura cartoné",
+      "quantity": "1.00",
+      "unit_price": "275.0000",
+      "vat": "21.00"
+    },
+    {
+      "kind": "service",
+      "code": "AC001",
+      "description": "Laminado mate de cubierta",
+      "quantity": "500.00",
+      "unit_price": "0.3500",
+      "vat": "21.00"
+    },
+    {
+      "kind": "service",
+      "code": "",
+      "description": "Preparación · Laminado mate de cubierta",
+      "quantity": "1.00",
+      "unit_price": "50.0000",
+      "vat": "21.00"
+    },
+    {
+      "kind": "note",
+      "code": "",
+      "description": ""
+    },
+    {
+      "kind": "note",
+      "code": "",
+      "description": "Nº CUENTA TRANSFERENCIA:"
+    },
+    {
+      "kind": "note",
+      "code": "",
+      "description": "ES18 0075 3304 8006 0005 5234"
+    }
+  ],
+  "created_at": "2026-09-30T16:27:23+02:00",
+  "pdf_sha256": "02edbcb378c62a1432cd38537384ea1946d4774171ebf8d81eb2509f72615a82"
+}

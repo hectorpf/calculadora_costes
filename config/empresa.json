@@ -1,0 +1,22 @@
+{
+  "nombre_empresa": "BJC DOVIER S.L.",
+  "nif": "B82730557",
+  "direccion": "C/ CORMORANES, 14 POL. IND. LA ESTACION",
+  "localidad": "28320  PINTO",
+  "telefono": "916423041",
+  "fax": "",
+  "email": "dovier@bjcdovier.com",
+  "pie_registro": "Inscrita en el Registro Mercantil de Madrid al Tomo 15713, Folio  177, Seccion8, Hoja M264843.        CIF/NIF : B82730557",
+  "pie_contacto": "email : dovier@bjcdovier.com      N° IVA intracomunitario : ESB82730557      Codigo CNAE : C181",
+  "iban": "ES18 0075 3304 8006 0005 5234",
+  "iva_por_defecto": "21",
+  "forma_pago": "Transferencia 60 días",
+  "plazo_pago_dias": 60,
+  "serie_factura": "DEMO-{year}-",
+  "siguiente_numero": 1,
+  "digitos_numero": 4,
+  "logo": "assets/brand/logo.png",
+  "color_principal": "#3155A6",
+  "color_fondo": "#F4F6FB",
+  "plantilla_factura": "templates/factura_base.pdf"
+}

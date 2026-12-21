@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "origen": "EBP",
+  "clientes": [
+    {
+      "Id": "00017",
+      "UniqueId": "34c68d13-efb9-4ad0-9381-a86d3e2f1901",
+      "Name": "Artes Gráficas del Mar · DEMO",
+      "NIF": "DEMO-MAR",
+      "ThirdType": "1",
+      "ActiveState": "0",
+      "MainInvoicingAddress.Address1": "Calle de Ejemplo, 8",
+      "MainInvoicingAddress.ZipCode": "08001",
+      "MainInvoicingAddress.City": "Barcelona",
+      "MainInvoicingContact.Phone": "000 000 017",
+      "MainInvoicingContact.Email": "taller@example.invalid",
+      "Forma de pago": "Transferencia",
+      "Días de pago": "30"
+    },
+    {
+      "Id": "00018",
+      "UniqueId": "86805d81-ea91-4774-9dc1-56491c2df201",
+      "Name": "Ediciones Altamar · DEMO",
+      "NIF": "DEMO-ALTAMAR",
+      "ThirdType": "1",
+      "ActiveState": "2",
+      "MainInvoicingAddress.Address1": "Paseo de Prueba, 3",
+      "MainInvoicingAddress.ZipCode": "28001",
+      "MainInvoicingAddress.City": "Madrid",
+      "MainInvoicingContact.Phone": "000 000 018",
+      "MainInvoicingContact.Email": "editorial@example.invalid",
+      "Forma de pago": "Transferencia",
+      "Días de pago": "60"
+    }
+  ],
+  "direcciones": [
+    {
+      "CustomerId": "00017",
+      "Uso": "Entrega",
+      "Dirección": "Muelle de pruebas, 2",
+      "Localidad": "Barcelona"
+    },
+    {
+      "CustomerId": "00018",
+      "Uso": "Entrega",
+      "Dirección": "Almacén ficticio, 3",
+      "Localidad": "Madrid"
+    }
+  ],
+  "contactos": [
+    {
+      "CustomerId": "00017",
+      "Nombre": "Ana Prueba",
+      "Cargo": "Administración",
+      "Email": "ana@example.invalid"
+    },
+    {
+      "CustomerId": "00017",
+      "Nombre": "José Ejemplo",
+      "Cargo": "Almacén",
+      "Email": "almacen@example.invalid"
+    }
+  ]
+}

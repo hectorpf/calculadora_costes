@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "P-20261025-A235B768",
+  "created_at": "2026-10-25T16:53:36+01:00",
+  "customer": "Hotel Villamagna",
+  "title": "Cantos dorados",
+  "currency": "EUR",
+  "synthetic": true,
+  "contact_id": "0190826765b9429eafd14b8f4c1769c9",
+  "benefit_mode": "markup",
+  "benefit_percent": "300",
+  "lines": [
+    {
+      "product": {
+        "code": "EN003",
+        "name": "Tapa dura cartoné",
+        "category": "Encuadernación",
+        "unit": "libro",
+        "fixed_cost": "220",
+        "unit_cost": "5.4",
+        "notes": "Cartón, guardas y montaje estándar.",
+        "active": true
+      },
+      "quantity": 20
+    },
+    {
+      "product": {
+        "code": "PR002",
+        "name": "Corte y refilado de bloque",
+        "category": "Preparación",
+        "unit": "bloque",
+        "fixed_cost": "35",
+        "unit_cost": "0.18",
+        "notes": "Servicio adicional independiente.",
+        "active": true
+      },
+      "quantity": 20
+    }
+  ],
+  "totals": {
+    "fixed_total": "255.00",
+    "variable_total": "111.60",
+    "base_cost": "366.60",
+    "benefit_amount": "1099.80",
+    "final_price": "1466.40",
+    "markup_percent": "300",
+    "margin_percent": "75.00"
+  }
+}

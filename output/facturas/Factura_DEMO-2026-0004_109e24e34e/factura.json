@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "budget_id": "P-20261025-A235B768",
+  "number": "DEMO-2026-0004",
+  "currency": "EUR",
+  "synthetic": true,
+  "date": "2026-10-25",
+  "due_date": "2026-12-24",
+  "shipping_date": "2026-10-25",
+  "payment_method": "Transferencia · 60 días",
+  "advances": "0.00",
+  "customer": {
+    "name": "Hotel Villamagna",
+    "address": "Avenida Recoletos",
+    "nif": "923874893D",
+    "code": "1"
+  },
+  "company": {
+    "nombre_empresa": "BJC DOVIER S.L.",
+    "direccion": "C/ CORMORANES, 14 POL. IND. LA ESTACION",
+    "localidad": "28320  PINTO",
+    "telefono": "916423041",
+    "fax": "",
+    "email": "dovier@bjcdovier.com",
+    "pie_registro": "Inscrita en el Registro Mercantil de Madrid al Tomo 15713, Folio  177, Seccion8, Hoja M264843.        CIF/NIF : B82730557",
+    "pie_contacto": "email : dovier@bjcdovier.com      N° IVA intracomunitario : ESB82730557      Codigo CNAE : C181",
+    "nif": "B82730557"
+  },
+  "lines": [
+    {
+      "kind": "service",
+      "code": "EN003",
+      "description": "Tapa dura cartoné",
+      "quantity": "20.00",
+      "unit_price": "21.6000",
+      "vat": "21.00"
+    },
+    {
+      "kind": "service",
+      "code": "",
+      "description": "Preparación · Tapa dura cartoné",
+      "quantity": "1.00",
+      "unit_price": "880.0000",
+      "vat": "21.00"
+    },
+    {
+      "kind": "service",
+      "code": "PR002",
+      "description": "Corte y refilado de bloque",
+      "quantity": "20.00",
+      "unit_price": "0.7200",
+      "vat": "21.00"
+    },
+    {
+      "kind": "service",
+      "code": "",
+      "description": "Preparación · Corte y refilado de bloque",
+      "quantity": "1.00",
+      "unit_price": "140.0000",
+      "vat": "21.00"
+    },
+    {
+      "kind": "note",
+      "code": "",
+      "description": ""
+    },
+    {
+      "kind": "note",
+      "code": "",
+      "description": "Nº CUENTA TRANSFERENCIA:"
+    },
+    {
+      "kind": "note",
+      "code": "",
+      "description": "ES18 0075 3304 8006 0005 5234"
+    },
+    {
+      "kind": "service",
+      "code": "",
+      "description": "cajas\t",
+      "quantity": "1.00",
+      "unit_price": "1.3000",
+      "vat": "21.00"
+    }
+  ],
+  "contact_id": null,
+  "production_cost": "366.60",
+  "created_at": "2026-10-25T16:54:53+01:00",
+  "pdf_sha256": "5651f790febe395c1ac84c66384ffa75601bd5ba81b09e0d4861fc77b047e5f4"
+}

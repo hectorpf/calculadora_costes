@@ -1,0 +1,3 @@
+Id;UniqueId;Name;NIF;ThirdType;ActiveState;MainInvoicingAddress.Address1;MainInvoicingAddress.ZipCode;MainInvoicingAddress.City;MainInvoicingContact.Phone;MainInvoicingContact.Email;Forma de pago;Días de pago
+00017;34c68d13-efb9-4ad0-9381-a86d3e2f1901;Artes Gráficas del Mar · DEMO;DEMO-MAR;1;0;Calle de Ejemplo, 8;08001;Barcelona;000 000 017;taller@example.invalid;Transferencia;30
+00018;86805d81-ea91-4774-9dc1-56491c2df201;Ediciones Altamar · DEMO;DEMO-ALTAMAR;1;2;Paseo de Prueba, 3;28001;Madrid;000 000 018;editorial@example.invalid;Transferencia;60
