@@ -96,7 +96,6 @@ QPushButton[role="primary"] { background:@blue600@; border-color:@blue600@; colo
 QPushButton[role="primary"]:hover { background:@blue700@; border-color:@blue700@; }
 QPushButton[role="primary"]:pressed { background:@blue800@; border-color:@blue800@; }
 QPushButton[role="primary"]:disabled { background:@blue150@; border-color:@blue150@; color:@muted@; }
-QMessageBox QPushButton { min-width:64px; }
 QMessageBox QPushButton:default { background:@blue600@; border-color:@blue600@; color:@paper@; }
 QMessageBox QPushButton:default:hover { background:@blue700@; }
 QPushButton[role="small"] { min-height:32px; padding:0 11px; border-radius:9px; font-size:14px; }

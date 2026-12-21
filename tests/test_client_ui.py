@@ -89,6 +89,16 @@ class ClientFlowTests(unittest.TestCase):
         w.save_button.click()
         self.assertEqual(len(w.store.list_records()[0]), 2)
 
+    def test_warnings_show_the_whole_text_of_their_buttons(self):
+        warning = QMessageBox(self.w)
+        warning.setText("Hay cambios.")
+        for text in ("Descartar cambios", "Seguir editando"):
+            warning.addButton(text, QMessageBox.ButtonRole.ActionRole)
+        self.show(warning)
+        for control in warning.buttons():
+            self.assertGreaterEqual(control.width(), control.sizeHint().width(), control.text())
+        warning.close()
+
     def test_quick_guide_opens_local_pdf(self):
         with patch("calculadora_costes.ui.QDesktopServices.openUrl", return_value=True) as open_url:
             self.w.guide_button.click()

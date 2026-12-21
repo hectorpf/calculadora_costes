@@ -4,6 +4,8 @@
 
 [Recorrido con 32 capturas y notas](Recorrido-BJC.html) · [Guía de dos páginas](Guia-rapida-BJC.pdf) · [PDF que recibe el cliente](Presupuesto-piloto.pdf) · [Paquete para Windows](../dist/BJC-Gestion-0.8.0-Windows.zip)
 
+**22 de diciembre.** El recorrido y la guía muestran ya el diseño con la paleta del logo. Este informe describe la interfaz tal como se probó el día 20.
+
 ## El encargo y el resultado
 
 Editorial Brisa de Papel (prueba) pide encuadernar 800 ejemplares del «Catálogo de otoño» y laminar en mate sus cubiertas. La oferta **P-20261220-361E047A** asciende a **2.298,75 € sin IVA**. El PDF de una página muestra el nombre, el trabajo, los dos servicios, sus cantidades y el total. Advierte que las tarifas son de prueba. Se conserva la identidad de BJC como emisor. No se envió el documento.
