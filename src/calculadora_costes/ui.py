@@ -10,10 +10,10 @@ from decimal import Decimal
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QLibraryInfo, QLocale, Qt, QTimer, QTranslator, QUrl
-from PySide6.QtGui import QDesktopServices, QFontMetrics, QIcon, QKeySequence, QShortcut
+from PySide6.QtGui import QDesktopServices, QFont, QFontMetrics, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout,
-    QLineEdit, QMessageBox, QScrollArea, QSizePolicy, QStackedWidget,
+    QLineEdit, QMenu, QMessageBox, QScrollArea, QSizePolicy, QStackedWidget,
     QVBoxLayout, QWidget,
 )
 
@@ -26,9 +26,10 @@ from .invoice_ui import InvoiceDialog
 from .management_ui import ContactCombo, ContactDialog, ContactsPage, DashboardPage, InvoicesPage, SearchCombo
 from .models import BudgetLine
 from .storage import BudgetStore, lines_from_record, write_json
-from .theme import ASSETS, PROJECT_ROOT, prepare_application
+from .popups import MenuSkin, Select
+from .theme import ASSETS, PROJECT_ROOT, TYPE, prepare_application
 from .ui_widgets import (
-    DataTable, PriceHeader, Sidebar, StepSeal, Surface, button, card, icon, image_label, label, page_header,
+    DataTable, PriceHeader, Sidebar, StepSeal, Surface, button, card, clearable, icon, image_label, label, page_header,
     segments, set_property, set_tone, tighten,
 )
 
@@ -152,7 +153,7 @@ class CostCalculatorWindow(Surface):
         # La navegación queda fija aunque el formulario necesite desplazamiento.
         self.sidebar = Sidebar()
         self.sidebar.setFixedWidth(220)
-        side = vbox(self.sidebar, spacing=2)
+        side = vbox(self.sidebar, spacing=4)
         self.brand = QWidget()
         self.brand.setAccessibleName("BJC DOVIER SL")
         lockup = hbox(self.brand, spacing=9)
@@ -169,7 +170,7 @@ class CostCalculatorWindow(Surface):
         lockup.addStretch()
         self.brand.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         side.addWidget(self.brand)
-        self.navigation, self.nav_groups = {}, []
+        self.navigation, self.nav_groups, self.nav_dividers = {}, [], []
         for group, entries in (
             ("Trabajo", (("budget", "Presupuesto", "file-description"), ("history", "Guardados", "folder"),
                          ("contacts", "Clientes", "user"))),
@@ -177,8 +178,12 @@ class CostCalculatorWindow(Surface):
                                 ("dashboard", "Resumen mensual", "chart-bar"))),
             ("Precios", (("catalog", "Tarifas", "cube"),)),
         ):
+            divider = QWidget()
+            vbox(divider).addWidget(card("navDivider"))
+            side.addWidget(divider)
+            self.nav_dividers.append(divider)
             heading = label(group, "navGroup")
-            heading.setFixedHeight(26)
+            heading.setFixedHeight(34)
             heading.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
             side.addWidget(heading)
             self.nav_groups.append(heading)
@@ -241,8 +246,8 @@ class CostCalculatorWindow(Surface):
 
     def _page(self, key, title, subtitle):
         page = QWidget()
-        layout = vbox(page, spacing=12)
-        layout.setContentsMargins(24, 16, 24, 20)
+        layout = vbox(page, spacing=16)
+        layout.setContentsMargins(28, 18, 28, 18)
         heading_label = label(title, "pageTitle")
         description = label(subtitle, "subtitle", wrap=True)
         header = page_header(heading_label, description)
@@ -267,7 +272,7 @@ class CostCalculatorWindow(Surface):
 
     def _budget_page(self):
         page, header = self._page("budget", "Nuevo presupuesto", "Empieza por el cliente y añade los servicios del trabajo.")
-        self.steps = {}
+        self.steps, self.field_groups = {}, []
         self.start_button = button("Nuevo", self.clear_budget, symbol="plus")
         self.start_button.setToolTip("Empezar un presupuesto nuevo (Ctrl+N)")
         self.example_button = button("Probar ejemplo", self.load_example, symbol="eye")
@@ -282,7 +287,7 @@ class CostCalculatorWindow(Surface):
         more.addWidget(self.invoice_button)
         header.addWidget(self.saved_tools)
         header.addWidget(self.start_button)
-        body = hbox(spacing=16)
+        body = self.budget_body = hbox(spacing=20)
         page.addLayout(body, 1)
         left = card("sheet")
         left_column = vbox(left, spacing=10)
@@ -293,7 +298,7 @@ class CostCalculatorWindow(Surface):
         self.contact_button = button("Nuevo cliente", self.budget_contact, symbol="user", role="small")
         title_row.addWidget(self.contact_button)
         info.addLayout(title_row)
-        fields = hbox(spacing=12)
+        fields = hbox(spacing=14)
         self.customer = ContactCombo(self.business)
         self.customer.setAccessibleName("Cliente. Busca por nombre, NIF o código")
         self.title = QLineEdit()
@@ -304,10 +309,11 @@ class CostCalculatorWindow(Surface):
         self.title.editingFinished.connect(lambda: self.title.setCursorPosition(0))
         self.title.textChanged.connect(self.title.setToolTip)
         for text, control in (("Cliente", self.customer), ("Trabajo (opcional)", self.title)):
-            group = vbox(None, spacing=4)
+            group = vbox(None, spacing=6)
             group.addWidget(self._field(text))
             group.addWidget(control)
-            fields.addLayout(group, 27 if control is self.customer else 23)
+            fields.addLayout(group, 1)
+            self.field_groups.append(group)
         info.addLayout(fields)
         left_column.addLayout(info)
         left_column.addWidget(card("divider"))
@@ -317,8 +323,8 @@ class CostCalculatorWindow(Surface):
         self.repeat_button.hide()
         service_heading.addWidget(self.repeat_button)
         add_layout.addLayout(service_heading)
-        inputs = hbox(spacing=10)
-        service = vbox(None, spacing=4)
+        inputs = hbox(spacing=12)
+        service = vbox(None, spacing=6)
         service.addWidget(self._field("Buscar servicio"))
         self.product_combo = SearchCombo()
         self.product_combo.lineEdit().setPlaceholderText("Nombre o código del servicio")
@@ -328,18 +334,19 @@ class CostCalculatorWindow(Surface):
         self.product_combo.setAccessibleName("Servicio")
         service.addWidget(self.product_combo)
         inputs.addLayout(service, 1)
-        quantity = vbox(None, spacing=4)
+        quantity = vbox(None, spacing=6)
         self.quantity_label = self._field("Cantidad")
         quantity.addWidget(self.quantity_label)
         self.quantity = BudgetNumber()
         self.quantity.setAccessibleName("Cantidad")
         self.quantity.setPlaceholderText("Ej. 500")
         self.quantity.setMaxLength(13)
-        self.quantity.setFixedWidth(110)
-        self.quantity.setClearButtonEnabled(True)
+        self.quantity.setFixedWidth(112)
+        clearable(self.quantity)
         self.quantity.returnPressed.connect(self.add_line)
         quantity.addWidget(self.quantity)
         inputs.addLayout(quantity)
+        self.field_groups += [service, quantity]
         self.add_button = button("Añadir", self.add_line, symbol="plus", role="primary")
         self.add_button.setToolTip("Añadir el servicio al presupuesto (Intro desde Cantidad)")
         inputs.addWidget(self.add_button, alignment=Qt.AlignmentFlag.AlignBottom)
@@ -352,15 +359,15 @@ class CostCalculatorWindow(Surface):
         services_layout.addWidget(self.service_count)
         self.undo_button = button("Deshacer", self.undo_line, role="small")
         self.undo_button.hide()
-        self.line_table = DataTable([("Servicio", 185), ("Cantidad", 84), ("Fijo", 90),
-                                     ("Coste/ud.", 90), ("Coste total", 112)], strong=0)
+        self.line_table = DataTable([("Servicio", 185), ("Cantidad", 84), ("Fijo", 84),
+                                     ("Coste/ud.", 88), ("Coste total", 108)], strong=0)
         self.line_table.setAccessibleName("Servicios del presupuesto. Pulsa Intro para editar la cantidad")
         self.line_table.setMinimumHeight(83)
         self.line_table.doubleClicked.connect(lambda _index: self.edit_quantity())
         self.line_table.itemSelectionChanged.connect(self._line_selection)
         self.line_table.set_empty("list", "Todavía no hay servicios. Elige uno, escribe la cantidad y pulsa Añadir.")
         services_layout.addWidget(self.line_table, 1)
-        footer = hbox(spacing=8)
+        footer = hbox(spacing=10)
         self.edit_line_button = button("Editar cantidad", self.edit_quantity, symbol="pencil", role="small")
         self.remove_line_button = button("Quitar", self.remove_line, symbol="trash", role="small")
         footer.addWidget(self.edit_line_button)
@@ -395,7 +402,7 @@ class CostCalculatorWindow(Surface):
         self.cost_details = []
         costs = QWidget()
         costs.setProperty("role", "expense")
-        costs_layout = vbox(costs, spacing=3)
+        costs_layout = self.costs_layout = vbox(costs, spacing=3)
         for key, text in (("fixed", "Preparación"), ("variable", "Costes variables"), ("base", "Coste total")):
             line = hbox()
             role = "costStrong" if key == "base" else "subtitle"
@@ -409,24 +416,27 @@ class CostCalculatorWindow(Surface):
         summary.addWidget(costs)
         summary.addWidget(card("divider"))
         self.benefit_caption = label("Beneficio", "field")
-        summary.addWidget(self.benefit_caption)
+        benefit_field = vbox(None, spacing=6)
+        benefit_field.addWidget(self.benefit_caption)
+        self.field_groups.append(benefit_field)
         benefit = hbox(spacing=6)
         self.benefit_percent = BudgetNumber("25")
         self.benefit_percent.setAccessibleName("Porcentaje de beneficio")
-        self.benefit_percent.setFixedWidth(68)
+        self.benefit_percent.setFixedWidth(64)
         self.benefit_percent.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.benefit_percent.setMaxLength(12)
         self.benefit_percent.setToolTip("Puedes escribir el porcentaje que necesites. El margen sobre venta debe ser inferior al 100 %.")
         benefit.addWidget(self.benefit_percent)
         benefit.addWidget(label("%", "field"))
         benefit.addSpacing(4)
-        self.benefit_mode = QComboBox()
+        self.benefit_mode = Select()
         self.benefit_mode.setObjectName("benefitMode")
         self.benefit_mode.addItems(MODES)
         self.benefit_mode.setAccessibleName("Cómo calcular el beneficio")
         self.benefit_mode.setToolTip("Sobre el coste suma el porcentaje al coste. Margen sobre venta reserva ese porcentaje del precio final.")
         benefit.addWidget(self.benefit_mode, 1)
-        summary.addLayout(benefit)
+        benefit_field.addLayout(benefit)
+        summary.addLayout(benefit_field)
         self.presets = {}
         for value in (10, 25, 50, 100, 300):
             preset = button(f"{value} %", lambda _checked=False, n=value: self._choose_benefit(n), role="segment")
@@ -473,16 +483,16 @@ class CostCalculatorWindow(Surface):
         ):
             header.addWidget(control)
         panel = card()
-        panel_layout = vbox(panel, 16, 10)
-        filters = hbox(spacing=10)
+        panel_layout = self.catalog_content = vbox(panel, 20, 14)
+        filters = hbox(spacing=12)
         self.search = QLineEdit()
         self.search.setPlaceholderText("Buscar producto…")
         self.search.setAccessibleName("Buscar producto")
-        self.search.setClearButtonEnabled(True)
+        clearable(self.search)
         self.search.setProperty("role", "search")
         self.search.addAction(icon("search", "muted", 16), QLineEdit.ActionPosition.LeadingPosition)
         self.search.setMinimumWidth(210)
-        self.category = QComboBox()
+        self.category = Select()
         self.category.setAccessibleName("Filtrar categoría")
         self.category.setMinimumWidth(214)
         filters.addWidget(self.search, 1)
@@ -509,12 +519,12 @@ class CostCalculatorWindow(Surface):
         page, header = self._page("history", "Presupuestos guardados", "Busca un trabajo anterior para abrirlo o preparar una copia.")
         header.addWidget(button("Nuevo presupuesto", self.clear_budget, symbol="plus"))
         panel = card()
-        content = vbox(panel, 16, 10)
-        filters = hbox(spacing=10)
+        content = self.history_content = vbox(panel, 20, 14)
+        filters = hbox(spacing=12)
         self.history_search = QLineEdit()
         self.history_search.setAccessibleName("Buscar por cliente, trabajo, fecha o número de presupuesto")
         self.history_search.setPlaceholderText("Cliente, trabajo, fecha o número…")
-        self.history_search.setClearButtonEnabled(True)
+        clearable(self.history_search)
         self.history_search.setProperty("role", "search")
         self.history_search.addAction(icon("search", "muted", 16), QLineEdit.ActionPosition.LeadingPosition)
         self.history_search.textChanged.connect(self._filter_history)
@@ -526,14 +536,14 @@ class CostCalculatorWindow(Surface):
         self.history_count = label("", "field")
         filters.addWidget(self.history_count)
         content.addLayout(filters)
-        self.history_table = DataTable([("Fecha", 108), ("Cliente", 222), ("Trabajo", 210),
-                                        ("Precio sin IVA", 138), ("Presupuesto", 200)], stretch=2, strong=1)
+        self.history_table = DataTable([("Fecha", 106), ("Cliente", 222), ("Trabajo", 210),
+                                        ("Precio sin IVA", 126), ("Presupuesto", 198)], stretch=2, strong=1)
         self.history_table.setAccessibleName("Presupuestos guardados")
         self.history_table.doubleClicked.connect(lambda _index: self.load_record())
         self.history_table.itemSelectionChanged.connect(self._history_actions)
         content.addWidget(self.history_table, 1)
         self.history_empty = self.history_table.set_empty("folder")
-        bar = hbox(spacing=8)
+        bar = hbox(spacing=10)
         self.open_budget_button = button("Abrir", self.load_record, symbol="folder", role="primary")
         self.copy_budget_button = button("Hacer copia", lambda: self.load_record(as_copy=True), symbol="copy")
         self.history_offer_button = button("Ver PDF del cliente", lambda: self.open_offer(self._history_selected()), symbol="file-description")
@@ -581,24 +591,29 @@ class CostCalculatorWindow(Surface):
         narrow = self.width() < 1120
         self.budget_hint.setVisible(self.height() >= 720 and not narrow)
         page, left, details, add, services = self.budget_layouts
-        side = 12 if narrow else 24
-        v = 4 if self.height() < 445 else 8 if short else 14 if low else 20
-        page.setContentsMargins(side, v, side, v + (0 if short else 2))
-        page.setSpacing(4 if tiny else 6 if short else 12)
-        inner = 14 if narrow else 18
+        # Aire vertical: borde de la página, relleno del panel, entre bloques y dentro de cada bloque.
+        edge, v, block, close = ((4, 4, 6, 4) if self.height() < 445 else (8, 8, 6, 4) if tiny else (8, 10, 8, 5) if short
+                                 else (18, 18, 14, 8) if low else (18, 22, 20, 10) if self.height() < 820 else (24, 28, 28, 14))
+        side, inner = (12, 14) if narrow else (28, 24) if self.width() >= 1400 else (24, 22)
+        page.setContentsMargins(side, edge, side, edge)
+        page.setSpacing(4 if tiny else 6 if short else 14 if low else 16)
         left.setContentsMargins(inner, v, inner, v)
-        left.setSpacing(6 if short else 11 if low else 18)
+        left.setSpacing(block)
         for group in (details, add, services):
-            group.setSpacing(4 if short else 6 if low else 9)
+            group.setSpacing(close)
+        for group in self.field_groups:
+            group.setSpacing(3 if tiny else 4 if short else 6)
+        self.budget_body.setSpacing(12 if narrow else 20)
+        self.costs_layout.setSpacing(2 if short else 4 if low else 8)
         self.service_count.setVisible(self.height() >= 700)
         self.line_table.setMinimumHeight(80 if short else 104)
         self.line_table.horizontalHeader().setFixedHeight(27 if tiny else 34)
         self.line_table.verticalHeader().setDefaultSectionSize(31 if tiny else 40)
         header, summary = self.price_layouts
-        header.setContentsMargins(inner-1, 7 if tiny else 10 if short else 14, inner-1, 6 if tiny else 10 if short else 14)
-        summary.setContentsMargins(inner-1, 6 if tiny else 9 if short else 14, inner-1, v)
-        summary.setSpacing(3 if tiny else 5 if short else 8 if low else 12)
-        self.gain_panel.layout().setContentsMargins(10, 2 if short else 6, 10, 2 if short else 7)
+        header.setContentsMargins(inner-1, 7 if tiny else 10 if short else 14 if low else 20, inner-1, 6 if tiny else 10 if short else 14 if low else 20)
+        summary.setContentsMargins(inner-1, 6 if tiny else 9 if short else 14 if low else 20, inner-1, v)
+        summary.setSpacing(3 if tiny else 5 if short else 9 if low else 16)
+        self.gain_panel.layout().setContentsMargins(*((10, 2, 10, 2) if short else (12, 7, 12, 8) if low else (14, 11, 14, 12)))
         # Con la escala de Windows ampliada los campos editables solo muestran el principio.
         job = [text.strip() for text in (self.customer.text(), self.title.text()) if text.strip()]
         self.compact_job.setVisible(narrow and bool(job))
@@ -616,7 +631,7 @@ class CostCalculatorWindow(Surface):
     def _fit_total(self):
         """Los importes largos reducen su letra antes que cortarse o pisar su etiqueta."""
         def fit(metric, width, size, floor):
-            font = metric.font()
+            font = QFont(metric.font())
             while size > floor:
                 font.setPixelSize(size)
                 if QFontMetrics(font).horizontalAdvance(metric.text()) <= width:
@@ -628,11 +643,11 @@ class CostCalculatorWindow(Surface):
             return size
 
         panel = self.summary_panel.width()
-        fit(self.metrics["total"], panel - 42, 38 if self.height() >= 605 else 30, 16)
-        inside = panel - 2 * (13 if self.width() < 1120 else 17) - 32
+        fit(self.metrics["total"], panel - (42 if self.width() < 1120 else 50), TYPE["total"][1] if self.height() >= 605 else 32, 16)
+        inside = panel - 2 * (13 if self.width() < 1120 else 21) - 36
         for caption in ("Beneficio previsto", "Beneficio"):
             self.gain_caption.setText(caption)
-            if fit(self.metrics["benefit"], inside - self.gain_caption.sizeHint().width(), 21, 14) >= 17:
+            if fit(self.metrics["benefit"], inside - self.gain_caption.sizeHint().width(), TYPE["heading"][1], 14) >= 17:
                 break
 
     def navigate(self, page):
@@ -1100,6 +1115,7 @@ class CostCalculatorWindow(Surface):
         self.lines, self.saved_record = [BudgetLine(product, 4000)], None
         self.customer.setText("Cliente de demostración")
         self.title.setText("Encuadernación de 4.000 libros")
+        self.title.setCursorPosition(0)
         self.benefit_percent.setText("25")
         self.benefit_mode.setCurrentText("Sobre el coste")
         self._loading = False
@@ -1360,6 +1376,13 @@ class CostCalculatorWindow(Surface):
             if not isinstance(watched, QComboBox) or not watched.view().isVisible():
                 event.ignore()
                 return True
+        elif event.type() == QEvent.Type.Polish:
+            # Menús de copiar y pegar y avisos emergentes: Qt los crea por su cuenta, con esquinas rectas.
+            if isinstance(watched, QMenu) and watched.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground) is False:
+                MenuSkin(watched)
+            elif watched.inherits("QTipLabel"):
+                watched.setWindowFlag(Qt.WindowType.NoDropShadowWindowHint)
+                watched.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         return super().eventFilter(watched, event)
 
     def review_clients(self, path):
@@ -1380,14 +1403,21 @@ class CostCalculatorWindow(Surface):
             self.line_table.setColumnHidden(2, self.width() < 1190)
             self.line_table.setColumnHidden(3, self.width() < 1080)
             self.line_table.setColumnWidth(1, 84)
-            self.line_table.setColumnWidth(4, 108 if self.width() < 1010 else 112)
-            self.quantity.setFixedWidth(87 if self.width() < 1010 else 110)
+            self.line_table.setColumnWidth(4, 108)
+            self.quantity.setFixedWidth(96 if self.width() < 1010 else 112)
             if not self.quantity.text():
                 self._product_hint()
             if hasattr(self, "contacts_page"):
-                inset, edge = 12 if compact else 24, 8 if self.height() < 605 else 16
+                low, tall = self.height() < 605, self.height() >= 820
+                inset, edge = 12 if compact else 28 if self.width() >= 1400 else 24, 8 if low else 24 if tall else 18
                 for page in (self.views["history"], self.views["catalog"], self.contacts_page, self.invoices_page, self.dashboard_page):
                     page.layout().setContentsMargins(inset, edge, inset, edge)
+                    page.layout().setSpacing(8 if low else 16)
+                for content in (self.history_content, self.catalog_content, self.contacts_page.content, self.invoices_page.content,
+                                self.dashboard_page.content):
+                    margin = 14 if compact or low else 24 if tall else 20
+                    content.setContentsMargins(margin, margin, margin, margin)
+                    content.setSpacing(8 if low else 18 if tall else 14)
                 self.product_table.setColumnHidden(2, small)
                 self.product_table.setColumnHidden(3, compact)
                 self.history_table.setColumnHidden(4, small)
@@ -1399,12 +1429,17 @@ class CostCalculatorWindow(Surface):
                 for column, width in enumerate((142, 104, 138, 122) if small else (142, 110, 148, 126) if compact else (156, 110, 148, 134), 1):
                     self.invoices_page.table.setColumnWidth(column, width)
             self.fixed_note.setVisible(self.width() >= 1170 and not self.price_changes and bool(self.lines))
-            grouped = self.height() >= 600
+            # Con altura, cada grupo lleva su título. Sin ella basta una línea fina con aire a los lados.
+            roomy, titled = self.height() >= 600, self.height() >= 720
             for heading in self.nav_groups:
-                heading.setVisible(grouped)
+                heading.setVisible(titled)
+            for index, divider in enumerate(self.nav_dividers):
+                divider.setVisible(self.height() >= 540 and not titled or index == 0 and roomy and not titled)
+                gap = 6 if roomy else 3
+                divider.layout().setContentsMargins(12, gap, 12, gap)
             edge = 6 if compact else 10
-            self.sidebar.layout().setSpacing(2 if grouped else 1)
-            self.sidebar.layout().setContentsMargins(edge + 10, 22 if grouped else 16, edge, 20 if grouped else 16)
+            self.sidebar.layout().setSpacing(6 if tall else 4 if roomy else 1)
+            self.sidebar.layout().setContentsMargins(edge + 10, 24 if roomy else 16, edge, 20 if roomy else 16)
             self.brand.setVisible(self.height() >= 515)
             self.sidebar.layout().activate()
             if self.sidebar.current:

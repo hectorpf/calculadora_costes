@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication
 from calculadora_costes.finance import customer_key
 from calculadora_costes.invoice import company_config, invoice_from_budget, render_invoice
 from calculadora_costes.invoice_ui import InvoiceDialog, InvoiceFieldsDialog
-from calculadora_costes.management_ui import ExpenseDialog, InvoiceDetailsDialog, PaymentsDialog
+from calculadora_costes.management_ui import ExpenseDialog, InvoiceDetailsDialog, PaymentsDialog, TrendChart
 from calculadora_costes.ui import CostCalculatorWindow
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -197,6 +197,15 @@ class ManagementUITests(unittest.TestCase):
         invalid.apply()
         self.assertTrue(invalid.message.text())
         self.assertEqual(Decimal(editor.invoice["lines"][0]["quantity"]), Decimal("2"))
+
+    def test_chart_axis_never_repeats_an_amount(self):
+        chart = TrendChart()
+        for amount in (0, 3, 10, 99, 101, 1234, 55947, 990000):
+            chart.set_values([{"month": "2026-01", "sales": Decimal(amount), "expenses": Decimal(0), "future": False}])
+            step, ticks = chart._scale()
+            self.assertGreaterEqual(step*ticks, amount)
+            self.assertLessEqual(ticks, 4)
+            self.assertTrue(float(step).is_integer(), (amount, step))
 
 
 if __name__ == "__main__":

@@ -4,11 +4,12 @@ from collections import Counter
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QPlainTextEdit,
+from PySide6.QtWidgets import (QDialog, QFileDialog, QPlainTextEdit,
                                QStackedWidget, QWidget)
 
 from .client_import import FIELDS, apply_import, read_ebp_folder, read_source, review
 from .management_ui import column, row, style_dialog
+from .popups import Select
 from .ui_widgets import CheckBox, DataTable, button, card, label, run_task, set_tone
 
 
@@ -25,19 +26,19 @@ class ClientImportDialog(QDialog):
         self.entries = []
         self.backup = None
         self.path = Path(path)
-        compact = self.height() < 570
-        layout = column(self, 11 if compact else 17, 6 if compact else 9)
+        compact, roomy = self.height() < 570, self.height() >= 700
+        layout = column(self, 12 if compact else 24 if roomy else 18, 6 if compact else 14 if roomy else 10)
         self.heading = label("1. Comprueba las columnas", "pageTitle")
         layout.addWidget(self.heading)
         top = row()
         self.filename = label(self.path.name, "field", wrap=True)
         top.addWidget(self.filename, 1)
-        self.sheets = QComboBox()
+        self.sheets = Select()
         self.sheets.setAccessibleName("Hoja del Excel")
         self.sheets.activated.connect(lambda: self.load(self.sheets.currentText()))
         self.sheets.hide()
         top.addWidget(self.sheets)
-        self.origin = QComboBox()
+        self.origin = Select()
         self.origin.setAccessibleName("Formato del listado de clientes")
         self.origin.addItems(["Listado general", "EBP · Clientes"])
         self.origin.activated.connect(self.map_columns)
@@ -49,7 +50,7 @@ class ClientImportDialog(QDialog):
         self.stack = QStackedWidget()
         layout.addWidget(self.stack, 1)
         first = card()
-        content = column(first, 13, 9)
+        content = column(first, 12 if compact else 20 if roomy else 16, 8 if compact else 14 if roomy else 10)
         self.instructions = label("Relaciona cada columna con un dato de la ficha. Solo es obligatorio el nombre.", "field", wrap=True)
         content.addWidget(self.instructions)
         self.attachments = QWidget()
@@ -71,11 +72,11 @@ class ClientImportDialog(QDialog):
         self.stack.addWidget(first)
 
         second = card()
-        content = column(second, 9 if compact else 12, 4 if compact else 8)
+        content = column(second, 10 if compact else 20 if roomy else 16, 4 if compact else 12 if roomy else 8)
         self.counts = label("", "section", wrap=True)
         content.addWidget(self.counts)
         filters = row()
-        self.filter = QComboBox()
+        self.filter = Select()
         self.filter.setAccessibleName("Filtrar las filas del archivo")
         for caption, status in (("Todas las filas", ""), ("Solo para revisar", "Revisar"), ("Solo nuevos", "Nuevo"),
                                 ("Solo con cambios", "Cambio"), ("Sin cambios", "Sin cambios")):
@@ -181,7 +182,7 @@ class ClientImportDialog(QDialog):
         self.columns.setRowCount(0)
         self.columns.fill([(h, data.rows[0][1][i], "") for i, h in enumerate(data.headers)], list(range(len(data.headers))))
         for i, key in enumerate(data.guess(use_ebp)):
-            combo = QComboBox()
+            combo = Select(flat=True)
             combo.setAccessibleName("Guardar la columna " + data.headers[i] + " en")
             for name, caption in FIELDS.items():
                 combo.addItem(caption, name)

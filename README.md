@@ -1,6 +1,6 @@
 # BJC Gestión · Presupuestos y clientes
 
-Aplicación de escritorio para Windows x64, versión **0.8.0**. Al abrirla aparece un presupuesto en blanco. La barra lateral permite cambiar de tarea sin perder lo que estás preparando.
+Aplicación de escritorio para Windows x64, versión **0.9.0**. Al abrirla aparece un presupuesto en blanco. La barra lateral permite cambiar de tarea sin perder lo que estás preparando.
 
 **Para empezar**, abre la [guía rápida de dos páginas](docs/Guia-rapida-BJC.pdf) o el [recorrido interactivo con capturas y notas](docs/Recorrido-BJC.html). Ambos funcionan en local y siguen el [presupuesto de prueba de 800 ejemplares](docs/Presupuesto-piloto.pdf). El recorrido permite comparar las pantallas anteriores y probar seis tareas en el puesto de trabajo.
 
@@ -8,14 +8,14 @@ Aplicación de escritorio para Windows x64, versión **0.8.0**. Al abrirla apare
 
 ## Descargar desde GitHub
 
-- [BJC Gestión 0.8.0 para Windows (ZIP)](https://github.com/hectorpf/calculadora_costes/releases/download/v0.8.0/BJC-Gestion-0.8.0-Windows.zip)
-- [Instalador MSI](https://github.com/hectorpf/calculadora_costes/releases/download/v0.8.0/Instalar-BJC-Gestion-0.8.0.msi)
+- [BJC Gestión 0.9.0 para Windows (ZIP)](https://github.com/hectorpf/calculadora_costes/releases/download/v0.9.0/BJC-Gestion-0.9.0-Windows.zip)
+- [Instalador MSI](https://github.com/hectorpf/calculadora_costes/releases/download/v0.9.0/Instalar-BJC-Gestion-0.9.0.msi)
 - [Puente MCP para EBP](https://github.com/hectorpf/calculadora_costes/releases/download/v0.8.0/BJC-EBP-MCP-0.8.0.zip)
 - [Versiones anteriores](https://github.com/hectorpf/calculadora_costes/releases)
 
 ## Instalar en el ordenador
 
-1. Si recibes el [paquete ZIP para Windows](dist/BJC-Gestion-0.8.0-Windows.zip), pulsa **Extraer todo**. Abre [Instalar-BJC-Gestion-0.8.0.msi](dist/Instalar-BJC-Gestion-0.8.0.msi) con doble clic. Es una compilación local sin firma digital. Comprueba el origen del paquete antes de instalarlo.
+1. Si recibes el [paquete ZIP para Windows](dist/BJC-Gestion-0.9.0-Windows.zip), pulsa **Extraer todo**. Abre [Instalar-BJC-Gestion-0.9.0.msi](dist/Instalar-BJC-Gestion-0.9.0.msi) con doble clic. Es una compilación local sin firma digital. Comprueba el origen del paquete antes de instalarlo.
 2. Mantén la carpeta propuesta. El instalador incluye el programa, Python, los recursos, la plantilla de tarifas y la guía. Crea accesos en el escritorio y en Inicio para el usuario de Windows.
 3. Abre **BJC Gestion**. Para practicar sin guardar, pulsa **Probar ejemplo**. Cuando termines, pulsa **Nuevo** y descarta ese ejemplo. Los trabajos de prueba que guardes se quedarán en los datos del usuario.
 4. Si vas a trasladar datos de otra instalación, recupera la copia **antes** de crear fichas, tarifas o documentos. Para la migración desde EBP utiliza **Clientes → Importar clientes**.

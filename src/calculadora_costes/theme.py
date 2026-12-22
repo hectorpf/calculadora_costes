@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QPalette
+from PySide6.QtGui import QColor, QFont, QPalette
 
 PROJECT_ROOT = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[2]
 ASSETS = PROJECT_ROOT / "assets"
@@ -33,24 +33,59 @@ HIGH_CONTRAST = dict(
 )
 
 
+# Dos pesos y seis tamaños. Qt no interpola los pesos de Segoe UI Variable: al pedir 550 o 650 daba la letra normal
+# o la negrita. La seminegrita se pide por su nombre. El corte «Display» está dibujado para los tamaños grandes.
+REGULAR = ("Segoe UI Variable Text", "Segoe UI")
+STRONG = ("Segoe UI Variable Text Semibold", "Segoe UI Semibold")
+DISPLAY = ("Segoe UI Variable Display Semibold", "Segoe UI Semibold")
+TYPE = {
+    "caption": (REGULAR, 14, 0), "captionStrong": (STRONG, 14, 0),
+    "body": (REGULAR, 16, 0), "bodyStrong": (STRONG, 16, 0),
+    "heading": (DISPLAY, 20, -.1), "figure": (DISPLAY, 24, -.2),
+    "title": (DISPLAY, 28, -.3), "total": (DISPLAY, 40, -.8),
+}
+
+
 def color(name, alpha=255):
     value = QColor(PALETTE[name])
     value.setAlpha(alpha)
     return value
 
 
+def typeface(name):
+    """Letra de un nivel de TYPE para lo que se dibuja a mano. Las cifras ocupan lo mismo para cuadrar en columna."""
+    families, size, spacing = TYPE[name]
+    font = QFont(list(families))
+    font.setPixelSize(size)
+    font.setFeature(QFont.Tag("tnum"), 1)
+    if spacing:
+        font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, spacing)
+    return font
+
+
+def _type_rules():
+    """Los niveles de TYPE en la hoja de estilos: «@title@» da familia, tamaño y espaciado. «@strong@», solo el peso."""
+    family = lambda names: "font-family:" + ",".join(f'"{name}"' for name in names) + ";"
+    rules = {name: f"{family(names)} font-size:{size}px; letter-spacing:{spacing}px;" for name, (names, size, spacing) in TYPE.items()}
+    return dict(rules, strong=family(STRONG))
+
+
 @lru_cache(maxsize=2)
 def stylesheet(high_contrast=False):
     """Hoja de estilos con los colores y las rutas ya resueltos."""
     path = PROJECT_ROOT / "theme.qss" if getattr(sys, "frozen", False) else Path(__file__).with_name("theme.qss")
-    values = dict(HIGH_CONTRAST if high_contrast else PALETTE, ASSETS=ASSETS.as_posix())
-    # Un nombre desconocido debe fallar al arrancar, no dejar un control sin color.
+    values = dict(HIGH_CONTRAST if high_contrast else PALETTE, ASSETS=ASSETS.as_posix(), **_type_rules())
+    # Un nombre desconocido debe fallar al arrancar, no dejar un control sin color ni letra.
     return re.sub(r"@(\w+)@", lambda match: values[match[1]], path.read_text(encoding="utf-8"))
 
 
 def prepare_application(app):
     """Base neutra y clara para lo que Qt pinta por su cuenta: calendarios, avisos y menús."""
     app.setStyle("Fusion")
+    font = typeface("body")
+    app.setFont(font)
+    for kind in ("QAbstractItemView", "QHeaderView", "QMenu", "QMessageBox"):
+        app.setFont(font, kind)  # Windows les asigna otra letra, sin cifras de ancho fijo.
     # PySide libera los objetos intermedios: hay que conservar ambas referencias.
     hints = app.styleHints()
     access = hints.accessibility()

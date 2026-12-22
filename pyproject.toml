@@ -1,6 +1,6 @@
 [project]
 name = "calculadora-costes-encuadernacion"
-version = "0.8.0"
+version = "0.9.0"
 description = "Presupuestos, facturas, cobros y resumen mensual para encuadernación"
 requires-python = ">=3.11"
 dependencies = ["openpyxl>=3.1.5,<4", "PySide6>=6.10,<7", "PyMuPDF>=1.26,<2", "defusedxml>=0.7.1,<1"]

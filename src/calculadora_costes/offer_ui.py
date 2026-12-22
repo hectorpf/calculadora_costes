@@ -30,7 +30,7 @@ class OfferDialog(QDialog):
         self.document.load(self.source)
         if self.document.status() != QPdfDocument.Status.Ready:
             raise OSError("No se pudo leer el PDF guardado.")
-        layout = column(self, 18, 12)
+        layout = column(self, 22, 14)
         head = row()
         head.addWidget(label("PDF para el cliente", "pageTitle"), 1)
         head.addWidget(label(f"{total} sin IVA", "costStrong"))

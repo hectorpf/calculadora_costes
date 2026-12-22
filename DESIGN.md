@@ -18,47 +18,47 @@ colors:
   coste: "#a12b45"
   aviso: "#8a5200"
 typography:
-  pageTitle:
-    fontFamily: "Segoe UI Variable Display"
-    fontSize: "27px"
-    fontWeight: 650
-  section:
-    fontFamily: "Segoe UI Variable Text"
-    fontSize: "18px"
-    fontWeight: 650
-  field:
+  caption:
     fontFamily: "Segoe UI Variable Text"
     fontSize: "14px"
-    fontWeight: 600
+  captionStrong:
+    fontFamily: "Segoe UI Variable Text Semibold"
+    fontSize: "14px"
   body:
     fontFamily: "Segoe UI Variable Text"
-    fontSize: "15px"
-  muted:
-    fontFamily: "Segoe UI Variable Text"
-    fontSize: "14px"
-  metricValue:
-    fontFamily: "Segoe UI Variable Display"
-    fontSize: "23px"
-    fontWeight: 650
-  profitValue:
-    fontFamily: "Segoe UI Variable Display"
-    fontSize: "21px"
-    fontWeight: 650
-  totalValue:
-    fontFamily: "Segoe UI Variable Display"
-    fontSize: "38px"
-    fontWeight: 650
+    fontSize: "16px"
+  bodyStrong:
+    fontFamily: "Segoe UI Variable Text Semibold"
+    fontSize: "16px"
+  heading:
+    fontFamily: "Segoe UI Variable Display Semibold"
+    fontSize: "20px"
+    letterSpacing: "-0.1px"
+  figure:
+    fontFamily: "Segoe UI Variable Display Semibold"
+    fontSize: "24px"
+    letterSpacing: "-0.2px"
+  title:
+    fontFamily: "Segoe UI Variable Display Semibold"
+    fontSize: "28px"
+    letterSpacing: "-0.3px"
+  total:
+    fontFamily: "Segoe UI Variable Display Semibold"
+    fontSize: "40px"
+    letterSpacing: "-0.8px"
 rounded:
   sheet: "20px"
   control: "20px"
-  field: "12px"
+  field: "20px"
+  option: "14px"
   small: "17px"
   segment: "17px"
 spacing:
-  campo-etiqueta: "4px"
-  grupo: "8px"
-  columnas: "16px"
-  margen-horizontal: "24px"
+  campo-etiqueta: "6px"
+  grupo: "10px"
+  bloque: "20px"
+  columnas: "20px"
+  margen-panel: "24px"
 components:
   primary:
     backgroundColor: "{colors.logo}"
@@ -77,7 +77,7 @@ components:
   input:
     typography: "{typography.body}"
     rounded: "{rounded.field}"
-    padding: "0 11px"
+    padding: "0 14px"
   nav:
     rounded: "{rounded.control}"
     padding: "0 11px"
@@ -86,7 +86,7 @@ components:
     rounded: "14px"
   totalValue:
     textColor: "{colors.papel}"
-    typography: "{typography.totalValue}"
+    typography: "{typography.total}"
 ---
 
 # Design System: BJC Gestión
@@ -106,7 +106,7 @@ El contorno ondulado del sello es la firma visual. Numera los tres pasos del pre
 - Tres pasos numerados. Cada sello se rellena y muestra una marca al completarse.
 - Una pastilla blanca señala la sección activa. Al cambiar, viaja como una lente de cristal que aumenta los rótulos que cruza.
 - El total sin IVA, en blanco sobre azul, domina la lectura del presupuesto.
-- Cristal solo en botones secundarios, navegación y selectores. Nunca en tablas, formularios, paneles ni avisos, y nunca un cristal sobre otro.
+- Cristal en botones secundarios, navegación, selectores y desplegables. Nunca en tablas, formularios, paneles ni avisos, y nunca un cristal sobre otro.
 
 ## Colors
 
@@ -118,7 +118,18 @@ Todos los textos superan 4,5:1 sobre su fondo, también sobre el punto más oscu
 
 ## Typography
 
-Segoe UI Variable, la letra de Windows 11, con Segoe UI como alternativa. El título identifica la página, los encabezados separan los pasos y cada campo conserva su etiqueta encima. El total parte de 38 px, o de 30 px en ventanas bajas. Los importes largos reducen la letra antes que cortarse, también en las tablas.
+Segoe UI Variable, la letra de Windows 11, con Segoe UI como alternativa en Windows 10. Seis tamaños y dos pesos, definidos en `TYPE` (`theme.py`). `theme.qss` los usa por su nombre, como `@title@`, y lo dibujado a mano, con `typeface("title")`.
+
+| Nivel | Tamaño | Uso |
+| --- | ---: | --- |
+| `caption` | 14 px | Descripciones, etiquetas y encabezados de tabla |
+| `body` | 16 px | Campos, tablas, navegación y botones |
+| `heading` | 20 px | Pasos, paneles y cifras de lista |
+| `figure` | 24 px | Indicadores y títulos de diálogo |
+| `title` | 28 px | Título de la página |
+| `total` | 40 px | Precio de venta (32 px en ventanas bajas) |
+
+El peso normal es para leer y la seminegrita para títulos, etiquetas, acciones e importes clave. Se pide por el nombre de su familia: Qt no interpola los pesos de esta letra y un 600 acababa en negrita. Desde 20 px se usa el corte Display, algo más cerrado. Las cifras de las tablas miden todas lo mismo de ancho para que los importes cuadren en columna. Los importes largos reducen la letra antes que cortarse, también en las tablas.
 
 ## Layout
 
@@ -130,9 +141,13 @@ Las medidas son píxeles lógicos de Qt. La barra lateral permanece fija al desp
 | De 980 a 1119 px | 188 px | 291 px |
 | Menos de 980 px | 188 px | 275 px |
 
+El aire separa lo que no va junto. Entre una etiqueta y su campo hay 6 px, dentro de un bloque unos 10 y entre bloques al menos el doble. El margen de los paneles es de 20 a 24 px. En ventanas altas el espacio de más se reparte también entre los bloques, no solo en la tabla. En las bajas se reduce por pasos (`_fit_budget`): 820, 690, 605, 535 y 445 px de alto.
+
+La barra lateral separa sus tres grupos con líneas finas. A partir de 720 px de alto las sustituyen los títulos Trabajo, Administración y Precios.
+
 Por debajo de 1120 px, el panel repite el cliente y el trabajo. La tabla de servicios oculta «Fijo» por debajo de 1190 px y «Coste/ud.» por debajo de 1080 px. Por debajo de 1010 px, `tighten` estrecha títulos, botones y desplegables, y se ocultan la categoría en Tarifas y el número en Guardados.
 
-Con menos de 605 px de alto desaparecen los porcentajes rápidos. Con menos de 600 px, los títulos de grupo de la barra. Con menos de 535 px se recoge el desglose de costes y las filas pasan de 40 a 31 px.
+Las filas de las tablas miden 44 px, y 40 px las del presupuesto. Con menos de 605 px de alto desaparecen los porcentajes rápidos. Con menos de 540 px, las líneas de la barra lateral. Con menos de 535 px se recoge el desglose de costes y las filas del presupuesto bajan a 31 px.
 
 En el resumen, los cuatro indicadores pasan a dos por fila cuando la página mide menos de 800 px.
 
@@ -146,14 +161,16 @@ En Windows 11 la barra de título toma el tono claro del fondo.
 
 ## Shapes
 
-Paneles y barra lateral, 20 px. Campos, 12 px. Botones, buscadores y selectores son cápsulas. Los estados de las tablas son etiquetas con extremos redondos. El sello tiene diez ondas con una amplitud del 4,5 % del radio, medidas sobre el logo (`seal_path`).
+Paneles, barra lateral y desplegables, 20 px. Campos, botones, buscadores y selectores son cápsulas. La opción señalada mide 14 px, para seguir la curva de su hoja. Los estados de las tablas son etiquetas con extremos redondos. El sello tiene diez ondas con una amplitud del 4,5 % del radio, medidas sobre el logo (`seal_path`).
 
 ## Components
 
 - **Navegación.** Tres grupos: Trabajo, Administración y Precios. La lente (`Track`) llega en unos 0,3 s y se posa sin rebotes visibles. En alto contraste o con las animaciones de Windows desactivadas, cambia al instante.
 - **Cabecera de página.** Título y acciones en la misma línea, con la descripción debajo a todo el ancho (`page_header`).
 - **Acciones.** El botón principal es una cápsula azul con degradado. Los secundarios son de cristal claro: se hinchan un poco bajo el puntero y crecen al pulsarlos. Hay un solo botón principal en cada zona.
-- **Campos.** El foco dibuja un borde azul de 2 px. Los botones y las tablas muestran el foco al llegar con el teclado.
+- **Campos y selectores.** Lo que se escribe va en blanco con borde. Lo que solo se elige (`Select`) es de cristal, como un botón, con el texto azul. El foco dibuja un borde azul de 2 px. Los botones y las tablas muestran el foco al llegar con el teclado.
+- **Desplegables.** Listas, resultados de búsqueda, menús y calendario salen de su control como una hoja de cristal esmerilado (`popups.py`). La hoja crece en unas dos décimas de segundo, la flecha gira y una cápsula se desliza hasta la opción señalada. Se abre hacia abajo en cuanto caben cinco filas, hacia arriba si no, y nunca fuera de la pantalla. Una marca señala la opción elegida, los datos secundarios van a la derecha y lo que coincide con la búsqueda queda en negrita. El esmerilado mantiene 4,5:1 sobre el fondo más oscuro. Sin OpenGL o con contraste alto, la hoja es blanca.
+- **Calendario.** El sello del logo marca el día elegido y un punto señala hoy. El título abre los meses para saltar de año. Flechas, Re Pág, Av Pág, Intro y Escape funcionan como en cualquier calendario de Windows.
 - **Opciones excluyentes.** Los porcentajes rápidos, los filtros de cobro y la escala del PDF comparten el control segmentado (`segments`).
 - **Búsqueda y cifras.** Un clic sobre una opción elegida permite buscar otra. Las búsquedas sin terminar admiten correcciones. Al entrar en Cantidad o Beneficio, el primer clic selecciona el valor y el segundo permite colocar el cursor.
 - **Editar cantidad.** El valor anterior se lee por separado. El campo empieza vacío y el texto inferior anticipa el resultado. «Cambiar cantidad» se activa al escribir una cifra válida y distinta.
@@ -167,7 +184,8 @@ Paneles y barra lateral, 20 px. Campos, 12 px. Botones, buscadores y selectores 
 
 - **Sí.** Alinear a la derecha los importes y sus encabezados en las tablas.
 - **Sí.** Acompañar cada estado con texto y conservar el foco de teclado visible.
-- **Sí.** Tomar los colores de `theme.py`, nunca escribirlos en una pantalla.
+- **Sí.** Usar `Select`, `DateField` y `Button.setMenu` en las pantallas nuevas, nunca los desplegables de Qt sin vestir.
+- **Sí.** Tomar los colores y la letra de `theme.py`, nunca escribirlos en una pantalla.
 
 ### Don't:
 

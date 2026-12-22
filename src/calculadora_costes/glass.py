@@ -72,6 +72,13 @@ def travelling_lens(center, width, height, press):
                 (.12 * mix(.55, 1, clear) * clear, 34 * optics * mix(.6, 1, clear), 22 * optics * mix(.5, 1, clear)), clear)
 
 
+def sheet_lens(shape, radius):
+    """Hoja de un desplegable: muy esmerilada para leer encima, con el cristal a la vista en el borde."""
+    unit = .5
+    return Lens(shape.center(), QPointF(shape.width() / 2, shape.height() / 2), min(radius, shape.height() / 2, shape.width() / 2), unit,
+                30, 46, 0, .1, .87, (7.4, 3.2), (.17, 34, 15), .34)
+
+
 class Spring:
     """Muelle amortiguado. step() devuelve si sigue en movimiento."""
     def __init__(self, x=0.0):

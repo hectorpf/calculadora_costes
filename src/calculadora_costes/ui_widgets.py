@@ -10,16 +10,16 @@ from PySide6.QtCore import (
     QTimer, QVariantAnimation,
 )
 from PySide6.QtGui import (
-    QFont, QFontMetrics, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRegion, QTextCharFormat,
+    QAction, QFontMetrics, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRegion,
 )
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLabel, QProgressBar,
-    QPushButton, QScrollArea, QStyle, QStyledItemDelegate, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QProgressBar, QPushButton, QScrollArea, QStyle, QStyledItemDelegate, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from . import glass
-from .theme import ASSETS, color, stylesheet, tint_title_bar
+from .theme import ASSETS, color, stylesheet, tint_title_bar, typeface
 
 
 def run_task(parent, caption, operation):
@@ -65,7 +65,10 @@ def animations_enabled(widget):
 
 
 def high_contrast():
-    return QApplication.styleHints().accessibility().contrastPreference() == Qt.ContrastPreference.HighContrast
+    # PySide libera los objetos intermedios: hay que conservarlos hasta leer el valor.
+    hints = QApplication.styleHints()
+    access = hints.accessibility()
+    return access.contrastPreference() == Qt.ContrastPreference.HighContrast
 
 
 def set_property(widget, name, value):
@@ -154,7 +157,7 @@ def ground(widget, area, ratio):
 
 
 class GlassLayer(QWidget):
-    """Cristal de un botón. Va justo detrás y sobresale lo que piden la sombra y el movimiento."""
+    """Cristal de un botón o de un selector. Va justo detrás y sobresale lo que piden la sombra y el movimiento."""
     PAD = QMargins(10, 8, 10, 14)
 
     def __init__(self, button):
@@ -195,10 +198,13 @@ class GlassLayer(QWidget):
         self.update()
         return any(moving)
 
+    def _checked(self):
+        return isinstance(self.button, QPushButton) and self.button.isChecked()
+
     def _place_key(self):
         """De qué depende el dibujo: su propia forma y el sitio que ocupa en la ventana."""
         window = self.window()
-        return ((self.size().toTuple(), self.devicePixelRatioF(), self.button.isChecked()),
+        return ((self.size().toTuple(), self.devicePixelRatioF(), self._checked()),
                 (self.mapTo(window, QPoint()).toTuple(), window.size().toTuple()))
 
     def _refresh(self):
@@ -216,9 +222,9 @@ class GlassLayer(QWidget):
         room = (max(0, min(corner.x(), self.width() - corner.x() - w) - 1), max(0, min(corner.y(), self.height() - corner.y() - h) - 1))
         lens = glass.button_lens(QPointF(corner.x() + w/2, corner.y() + h/2), w, h, room, self.press.x, self.grow_x.x,
                                  self.grow_y.x, (self.point.x(), self.point.y(), glass.clamp(.9 * w, 36, 180), .3 * self.light.x),
-                                 .85 if button.isChecked() else .66)
+                                 .85 if self._checked() else .66)
         area = QRect(0, 0, self.back.width(), self.back.height())
-        self.image = engine.draw(lens, self.back, None, area, ratio, color("blue150" if button.isChecked() else "blue50"))
+        self.image = engine.draw(lens, self.back, None, area, ratio, color("blue150" if self._checked() else "blue50"))
         if not keep:
             self._forget()
 
@@ -238,27 +244,15 @@ class GlassLayer(QWidget):
             p.drawImage(QPointF(), self.image)
 
 
-class Button(KeyboardFocus, QPushButton):
-    """Botón de la aplicación. Los secundarios son de cristal; el principal es una cápsula azul."""
-    GLASS = ("secondary", "small")
+class Glassy:
+    """Control con una capa de cristal detrás, que se pone y se quita según el equipo y el contraste de Windows."""
     layer = None
-    # Durante el viaje de la lente, un rótulo se pinta como elegido o sin elegir con independencia de su estado.
-    face = None
 
-    def setMenu(self, menu):
-        # La hoja de estilos reserva sitio para la flecha del desplegable.
-        super().setMenu(menu)
-        set_property(self, "menu", bool(menu))
-
-    def initStyleOption(self, option):
-        super().initStyleOption(option)
-        if self.face is not None:
-            option.state &= ~(QStyle.StateFlag.State_On | QStyle.StateFlag.State_Off)
-            option.state |= QStyle.StateFlag.State_On if self.face else QStyle.StateFlag.State_Off
+    def wants_glass(self):
+        return True
 
     def refresh_glass(self):
-        """Pone o quita el cristal según el papel del botón, el equipo y el contraste de Windows."""
-        wanted = self.property("role") in self.GLASS and not high_contrast() and glass.engine() is not None
+        wanted = self.wants_glass() and not high_contrast() and glass.engine() is not None
         if wanted and not self.layer and self.parentWidget():
             self.layer = GlassLayer(self)
         elif not wanted and self.layer:
@@ -295,6 +289,61 @@ class Button(KeyboardFocus, QPushButton):
             self.layer.place()
         return result
 
+
+class Arrow:
+    """Flecha de lo que despliega algo. Gira al abrirlo."""
+    turned, opened = None, False
+
+    def turn(self, opened):
+        self.turned, self.opened = self.turned or glass.Spring(), opened
+        if animations_enabled(self):
+            glass.clock().run(self._turn)
+        else:
+            self.turned.x = float(opened)
+            self.update()
+
+    def _turn(self, dt):
+        moving = self.turned.step(self.opened, (20, .7), dt)
+        self.update()
+        return moving and self.isVisible()
+
+    def paint_arrow(self, p, x):
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        p.translate(x, self.height() / 2)
+        p.rotate(180 * (self.turned.x if self.turned else 0))
+        icon("chevron-down", "blue600" if self.isEnabled() else "hint", 16).paint(p, QRect(-8, -8, 16, 16))
+        p.restore()
+
+
+class Button(KeyboardFocus, Glassy, Arrow, QPushButton):
+    """Botón de la aplicación. Los secundarios son de cristal; el principal es una cápsula azul."""
+    GLASS = ("secondary", "small")
+    # Durante el viaje de la lente, un rótulo se pinta como elegido o sin elegir con independencia de su estado.
+    face = None
+
+    def setMenu(self, menu):
+        # La hoja de estilos reserva sitio para la flecha del desplegable.
+        from .popups import MenuSkin
+        super().setMenu(menu)
+        self.skin = MenuSkin(menu, self)
+        set_property(self, "menu", True)
+
+    def initStyleOption(self, option):
+        super().initStyleOption(option)
+        if self.face is not None:
+            option.state &= ~(QStyle.StateFlag.State_On | QStyle.StateFlag.State_Off)
+            option.state |= QStyle.StateFlag.State_On if self.face else QStyle.StateFlag.State_Off
+
+    def wants_glass(self):
+        return self.property("role") in self.GLASS
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if self.menu():
+            with QPainter(self) as p:
+                self.paint_arrow(p, self.width() - 21)
+
     def mousePressEvent(self, event):
         if self.layer and event.button() == Qt.MouseButton.LeftButton:
             self.layer.react(pressed=True, point=event.position())
@@ -330,8 +379,10 @@ def button(text, command=None, *, symbol=None, role="secondary", size=18):
 
 
 def tighten(root, tight):
-    """Versión estrecha de títulos, botones y desplegables para ventanas pequeñas."""
-    for widget in root.findChildren(QPushButton) + root.findChildren(QComboBox) + root.findChildren(QLabel):
+    """Versión estrecha de títulos, botones y campos para ventanas pequeñas."""
+    # El editor interno de un desplegable o de un selector de número ya toma la letra de su control.
+    fields = [edit for edit in root.findChildren(QLineEdit) if not isinstance(edit.parent(), (QComboBox, QAbstractSpinBox))]
+    for widget in root.findChildren(QPushButton) + root.findChildren(QComboBox) + fields + root.findChildren(QLabel):
         if (widget.property("role") != "segment"
                 and (not isinstance(widget, QLabel) or widget.property("role") == "pageTitle")):
             set_property(widget, "tight", tight)
@@ -342,8 +393,8 @@ def page_header(title, description, actions=()):
     layout, line = QVBoxLayout(), QHBoxLayout()
     for part in (layout, line):
         part.setContentsMargins(0, 0, 0, 0)
-    layout.setSpacing(0)
-    line.setSpacing(8)
+    layout.setSpacing(2)
+    line.setSpacing(10)
     line.addWidget(title, 1)
     for action in actions:
         line.addWidget(action)
@@ -588,28 +639,26 @@ def segments(controls, *, tight=False):
 
 
 def tidy_form(form):
-    """Etiquetas a la izquierda, centradas con su campo y con el mismo aire en todos los formularios."""
-    form.setHorizontalSpacing(16)
-    form.setVerticalSpacing(10)
+    """Etiquetas a la izquierda, centradas con su campo, o encima y pegadas a él. El mismo aire en todos los formularios."""
+    above = form.rowWrapPolicy() == QFormLayout.RowWrapPolicy.WrapAllRows
+    form.setHorizontalSpacing(20)
+    form.setVerticalSpacing(6 if above else 14)
     form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
     form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
     for position in range(form.rowCount()):
         item = form.itemAt(position, QFormLayout.ItemRole.LabelRole)
         if item and isinstance(item.widget(), QLabel) and item.widget().text():
             item.widget().setProperty("role", "field")
-            item.widget().setMinimumHeight(40)
+            item.widget().setMinimumHeight(0 if above else 40)
             item.widget().setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 
 
-def calendar_popup(control):
-    """Fecha española con calendario desplegable. El fin de semana se distingue sin usar el rojo de los avisos."""
-    control.setCalendarPopup(True)
-    control.setDisplayFormat("dd/MM/yyyy")
-    weekend = QTextCharFormat()
-    weekend.setForeground(color("hint"))
-    for day in (Qt.DayOfWeek.Saturday, Qt.DayOfWeek.Sunday):
-        control.calendarWidget().setWeekdayTextFormat(day, weekend)
-    return control
+def clearable(edit):
+    """Añade el botón de borrar con el icono de la aplicación en lugar del de Qt."""
+    edit.setClearButtonEnabled(True)
+    for action in edit.findChildren(QAction):
+        if action.objectName() == "_q_qlineeditclearaction":
+            action.setIcon(icon("x", "muted", 16))
 
 
 def image_label(path, height, tint=None):
@@ -672,8 +721,8 @@ class Surface(QWidget):
     def _contrast(self, preference):
         self.solid = preference == Qt.ContrastPreference.HighContrast
         self.setStyleSheet(stylesheet(self.solid))
-        for control in self.findChildren(Button):
-            if control.isVisible():
+        for control in self.findChildren(QWidget):
+            if isinstance(control, Glassy) and control.isVisible():
                 control.refresh_glass()
         self.update()
 
@@ -753,10 +802,7 @@ class StepSeal(QWidget):
                 p.setPen(QPen(color(mark), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
                 p.drawPolyline([QPointF(10.2, 15.4), QPointF(13.7, 18.9), QPointF(20, 11.7)])
             else:
-                font = QFont(self.font())
-                font.setPixelSize(15)
-                font.setWeight(QFont.Weight.Bold)
-                p.setFont(font)
+                p.setFont(typeface("bodyStrong"))
                 p.setPen(color(mark))
                 p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, str(self.number))
 
@@ -918,13 +964,11 @@ class RowDelegate(QStyledItemDelegate):
             else:
                 brush = index.data(Qt.ItemDataRole.ForegroundRole)
                 painter.setPen(brush.color() if brush else color("ink"))
-                font = QFont(option.font)
-                if index.column() == table.strong_column:
-                    font.setWeight(QFont.Weight.DemiBold)
+                font = typeface("bodyStrong" if index.column() == table.strong_column else "body")
                 alignment = Qt.AlignmentFlag(index.data(Qt.ItemDataRole.TextAlignmentRole) or Qt.AlignmentFlag.AlignVCenter)
                 if alignment & Qt.AlignmentFlag.AlignRight:
                     # Una cifra cortada se lee mal: antes de recortarla se reduce la letra.
-                    area, size = option.rect.adjusted(3, 0, -10, 0), 15
+                    area, size = option.rect.adjusted(3, 0, -10, 0), font.pixelSize()
                     while size > 12 and QFontMetrics(font).horizontalAdvance(text) > area.width():
                         size -= 1
                         font.setPixelSize(size)
@@ -935,9 +979,7 @@ class RowDelegate(QStyledItemDelegate):
 
     def _pill(self, painter, option, area, text):
         ink, soft = PILLS[TONES.get(text, "off")]
-        font = QFont(option.font)
-        font.setPixelSize(13)
-        font.setWeight(QFont.Weight.DemiBold)
+        font = typeface("captionStrong")
         width = min(area.width(), QFontMetrics(font).horizontalAdvance(text) + 18)
         height = min(24, area.height() - 6)
         shape = QRectF(area.left(), area.center().y() - height/2 + .5, width, height)
@@ -961,7 +1003,7 @@ class DataTable(KeyboardFocus, QTableWidget):
         self.entered.connect(self._hover)
         self.verticalHeader().hide()
         self.verticalHeader().setMinimumSectionSize(24)
-        self.verticalHeader().setDefaultSectionSize(42)
+        self.verticalHeader().setDefaultSectionSize(44)
         self.horizontalHeader().setFixedHeight(header_height)
         self.horizontalHeader().setHighlightSections(False)
         self.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)

@@ -8,9 +8,9 @@ import pymupdf as pdf
 from PySide6.QtCore import QDate, QEvent, QRectF, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QFont, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDialog, QFrame, QGraphicsRectItem,
+    QApplication, QDialog, QFrame, QGraphicsRectItem,
     QGraphicsScene, QGraphicsView, QHBoxLayout, QLineEdit, QMessageBox,
-    QAbstractItemView, QDateEdit, QFormLayout, QPlainTextEdit, QScrollArea, QSpinBox, QVBoxLayout, QWidget,
+    QAbstractItemView, QFormLayout, QPlainTextEdit, QScrollArea, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from .calculator import format_money, parse_decimal
@@ -19,7 +19,8 @@ from .invoice import (
     normalize_invoice, render_invoice,
 )
 from .theme import PALETTE, color, stylesheet
-from .ui_widgets import CheckBox, DataTable, button, calendar_popup, card, label, segments, tidy_form
+from .popups import DateField, Select
+from .ui_widgets import CheckBox, DataTable, button, card, label, segments, tidy_form
 
 
 def column(parent, margin=0, spacing=10):
@@ -217,7 +218,7 @@ class InvoiceFieldsDialog(QDialog):
         self.setWindowTitle("Datos y conceptos de la factura")
         area = QApplication.primaryScreen().availableGeometry()
         self.resize(min(980, area.width()-30), min(730, area.height()-35))
-        layout = column(self, 22)
+        layout = column(self, 28, 14)
         layout.addWidget(label("Datos y conceptos", "pageTitle"))
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -235,7 +236,7 @@ class InvoiceFieldsDialog(QDialog):
             form.addRow(caption, control)
         self.dates = {}
         for key, caption in (("date", "Fecha de factura"), ("due_date", "Vencimiento")):
-            control = calendar_popup(QDateEdit(QDate.fromString(editor.invoice[key], "yyyy-MM-dd")))
+            control = DateField(QDate.fromString(editor.invoice[key], "yyyy-MM-dd"))
             control.setAccessibleName(caption)
             self.dates[key] = control
             form.addRow(caption, control)
@@ -311,10 +312,10 @@ class InvoiceDialog(QDialog):
         self.resize(min(1160, area.width()-30), min(820, area.height()-35))
         if parent is None:
             self.setStyleSheet(stylesheet())
-        layout = column(self, 18, 12)
+        layout = column(self, 22, 14)
         heading = row()
         title = QWidget()
-        titles = column(title, spacing=1)
+        titles = column(title, spacing=2)
         titles.addWidget(label("Revisar factura", "pageTitle"))
         titles.addWidget(label("Revisa el PDF. Usa Datos y conceptos para editar con campos grandes.", "subtitle", wrap=True))
         heading.addWidget(title, 1)
@@ -352,11 +353,11 @@ class InvoiceDialog(QDialog):
         toolbar.addWidget(self.zoom_label)
         toolbar.addWidget(zoom_in)
         layout.addLayout(toolbar)
-        body = row(spacing=14)
+        body = row(spacing=16)
         self.canvas = InvoiceCanvas(self)
         body.addWidget(self.canvas, 1)
         inspector = card()
-        side = column(inspector, 14, 10)
+        side = column(inspector, 16, 12)
         side.addWidget(label("Empresa cliente", "section"))
         from .management_ui import ContactCombo
         self.customer_combo = ContactCombo(self.store.business)
@@ -374,14 +375,14 @@ class InvoiceDialog(QDialog):
             presets.addWidget(button(str(days), lambda _=False, n=days: self.change_term(n), role="small"), 1)
         side.addLayout(presets)
         side.addWidget(label("Fecha real del anticipo", "field"))
-        self.advance_date = calendar_popup(QDateEdit(QDate.currentDate()))
+        self.advance_date = DateField(QDate.currentDate())
         self.advance_date.setMaximumDate(QDate.currentDate())
         self.advance_date.setAccessibleName("Fecha real de recepción del anticipo")
         self.advance_confirmed = CheckBox("Fecha de anticipo confirmada")
         side.addWidget(self.advance_date)
         side.addWidget(self.advance_confirmed)
         side.addWidget(label("Campos de la factura", "section"))
-        self.field_combo = QComboBox()
+        self.field_combo = Select()
         self.field_combo.setAccessibleName("Elegir campo para editar sobre la factura")
         side.addWidget(self.field_combo)
         side.addWidget(button("Editar campo", self.edit_selected, symbol="pencil"))
@@ -680,7 +681,7 @@ class InvoiceHistoryDialog(QDialog):
         if parent is None:
             self.setStyleSheet(stylesheet())
         self.resize(900, 520)
-        layout = column(self, 22, 12)
+        layout = column(self, 28, 16)
         layout.addWidget(label("Facturas guardadas", "pageTitle"))
         layout.addWidget(label("Consulta el PDF final o crea una copia editable con otro número.", "subtitle"))
         self.records, errors = store.list_records(budget_id)
