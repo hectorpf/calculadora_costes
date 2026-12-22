@@ -9,7 +9,8 @@ colors:
   texto: "#3b4860"
   apoyo: "#4f5b72"
   papel: "#ffffff"
-  lienzo: "#f4f7fd"
+  fondo-oscuro: "#cfdcf6"
+  fondo-claro: "#eff4fd"
   seleccion: "#e8effb"
   linea: "#dfe6f3"
   borde: "#8795b0"
@@ -48,10 +49,11 @@ typography:
     fontSize: "38px"
     fontWeight: 650
 rounded:
-  sheet: "14px"
-  control: "10px"
-  small: "9px"
-  segment: "8px"
+  sheet: "20px"
+  control: "20px"
+  field: "12px"
+  small: "17px"
+  segment: "17px"
 spacing:
   campo-etiqueta: "4px"
   grupo: "8px"
@@ -62,27 +64,26 @@ components:
     backgroundColor: "{colors.logo}"
     textColor: "{colors.papel}"
     rounded: "{rounded.control}"
-    padding: "0 14px"
+    padding: "0 15px"
   secondary:
-    backgroundColor: "{colors.papel}"
     rounded: "{rounded.control}"
-    padding: "0 14px"
+    padding: "0 15px"
   small:
     rounded: "{rounded.small}"
-    padding: "0 11px"
+    padding: "0 13px"
   segment:
     rounded: "{rounded.segment}"
-    padding: "0 13px"
+    padding: "0 14px"
   input:
     typography: "{typography.body}"
-    rounded: "{rounded.control}"
+    rounded: "{rounded.field}"
     padding: "0 11px"
   nav:
     rounded: "{rounded.control}"
-    padding: "0 10px"
+    padding: "0 11px"
   gain:
     backgroundColor: "#e3f4ec"
-    rounded: "{rounded.control}"
+    rounded: "14px"
   totalValue:
     textColor: "{colors.papel}"
     typography: "{typography.totalValue}"
@@ -92,18 +93,20 @@ components:
 
 ## Overview
 
-**Creative North Star: «El sello del taller»**
+**Creative North Star: «Cristal sobre papel»**
 
-El azul del logo es el único color de marca. Cubre la barra lateral, la cabecera del precio y las acciones principales. El resto de la ventana es papel blanco sobre un lienzo azulado muy claro.
+Sigue el estilo Liquid Glass, a petición del usuario, con los azules del logo. Los mandos son de cristal y el contenido va sobre paneles blancos y planos. Detrás, un fondo de ondas claras da al cristal algo que doblar.
+
+El azul del logo es el único color de marca. Cubre la cabecera del precio y las acciones principales.
 
 El contorno ondulado del sello es la firma visual. Numera los tres pasos del presupuesto, acoge los iconos de las tablas vacías y se estampa en la cabecera del precio al guardar.
 
 **Rasgos principales**
 
 - Tres pasos numerados. Cada sello se rellena y muestra una marca al completarse.
-- Una pastilla blanca señala la sección activa en la barra azul.
+- Una pastilla blanca señala la sección activa. Al cambiar, viaja como una lente de cristal que aumenta los rótulos que cruza.
 - El total sin IVA, en blanco sobre azul, domina la lectura del presupuesto.
-- Superficies planas, con líneas finas y sin degradados, brillos ni sombras.
+- Cristal solo en botones secundarios, navegación y selectores. Nunca en tablas, formularios, paneles ni avisos, y nunca un cristal sobre otro.
 
 ## Colors
 
@@ -111,7 +114,7 @@ La paleta completa está en `src/calculadora_costes/theme.py`. `theme.qss` y los
 
 La escala azul parte del `#294E9B` del sello y conserva su tono (OKLCH, 263°). El verde identifica el beneficio y los cobros. El granate distingue los costes, los gastos y lo pendiente. El ámbar queda para los avisos y los cobros parciales. Cada estado lleva su texto.
 
-Todos los textos superan 4,5:1 sobre su fondo. Las dos series del gráfico, `#294E9B` y `#C2566E`, se distinguen con las formas habituales de daltonismo.
+Todos los textos superan 4,5:1 sobre su fondo, también sobre el punto más oscuro de las ondas (`canvas`). Las dos series del gráfico, `#294E9B` y `#C2566E`, se distinguen con las formas habituales de daltonismo.
 
 ## Typography
 
@@ -123,9 +126,9 @@ Las medidas son píxeles lógicos de Qt. La barra lateral permanece fija al desp
 
 | Ancho de ventana | Barra lateral | Panel de precio |
 | --- | ---: | ---: |
-| 1120 px o más | 210 px | 318 px |
-| De 980 a 1119 px | 184 px | 291 px |
-| Menos de 980 px | 184 px | 275 px |
+| 1120 px o más | 220 px | 318 px |
+| De 980 a 1119 px | 188 px | 291 px |
+| Menos de 980 px | 188 px | 275 px |
 
 Por debajo de 1120 px, el panel repite el cliente y el trabajo. La tabla de servicios oculta «Fijo» por debajo de 1190 px y «Coste/ud.» por debajo de 1080 px. Por debajo de 1010 px, `tighten` estrecha títulos, botones y desplegables, y se ocultan la categoría en Tarifas y el número en Guardados.
 
@@ -135,19 +138,21 @@ En el resumen, los cuatro indicadores pasan a dos por fila cuando la página mid
 
 ## Elevation & Depth
 
-No hay sombras. La jerarquía sale del color: barra azul, lienzo claro, hojas blancas con línea de 1 px. En alto contraste el lienzo es blanco y las líneas y los textos se oscurecen.
+Tres planos: ondas al fondo, paneles blancos al 84 % con una sombra azulada suave y mandos de cristal encima. En los diálogos los paneles son blancos con una línea.
 
-En Windows 11 la barra de título toma el azul de la barra lateral.
+`glass.py` dibuja el cristal con el shader de `assets/glass` en un único contexto de OpenGL. Cada pieza se guarda como imagen y solo se rehace al interactuar, así que en reposo no consume. Si el equipo no tiene OpenGL 3.3, los botones quedan como cápsulas planas y la marca de selección cambia al instante. En alto contraste el fondo es blanco, no hay cristal y las líneas y los textos se oscurecen.
+
+En Windows 11 la barra de título toma el tono claro del fondo.
 
 ## Shapes
 
-Hojas y paneles, 14 px. Botones y campos, 10 px. Las opciones de un control segmentado, 8 px. Los estados de las tablas son etiquetas con extremos redondos. El sello tiene diez ondas con una amplitud del 4,5 % del radio, medidas sobre el logo (`seal_path`).
+Paneles y barra lateral, 20 px. Campos, 12 px. Botones, buscadores y selectores son cápsulas. Los estados de las tablas son etiquetas con extremos redondos. El sello tiene diez ondas con una amplitud del 4,5 % del radio, medidas sobre el logo (`seal_path`).
 
 ## Components
 
-- **Navegación.** Tres grupos: Trabajo, Administración y Precios. La pastilla blanca se desplaza en 170 ms con desaceleración `OutCubic`. En alto contraste o con las animaciones de Windows desactivadas, cambia al instante.
+- **Navegación.** Tres grupos: Trabajo, Administración y Precios. La lente (`Track`) llega en unos 0,3 s y se posa sin rebotes visibles. En alto contraste o con las animaciones de Windows desactivadas, cambia al instante.
 - **Cabecera de página.** Título y acciones en la misma línea, con la descripción debajo a todo el ancho (`page_header`).
-- **Acciones.** El botón principal es azul sólido. Los secundarios son blancos con borde. Hay un solo botón principal en cada zona.
+- **Acciones.** El botón principal es una cápsula azul con degradado. Los secundarios son de cristal claro: se hinchan un poco bajo el puntero y crecen al pulsarlos. Hay un solo botón principal en cada zona.
 - **Campos.** El foco dibuja un borde azul de 2 px. Los botones y las tablas muestran el foco al llegar con el teclado.
 - **Opciones excluyentes.** Los porcentajes rápidos, los filtros de cobro y la escala del PDF comparten el control segmentado (`segments`).
 - **Búsqueda y cifras.** Un clic sobre una opción elegida permite buscar otra. Las búsquedas sin terminar admiten correcciones. Al entrar en Cantidad o Beneficio, el primer clic selecciona el valor y el segundo permite colocar el cursor.
@@ -168,4 +173,4 @@ Hojas y paneles, 14 px. Botones y campos, 10 px. Las opciones de un control segm
 
 - **Evitar.** Incluir el coste o el beneficio en el PDF para el cliente.
 - **Evitar.** Ocultar el total para dejar sitio al desglose o a los porcentajes rápidos.
-- **Evitar.** Añadir otro color de marca, degradados o sombras.
+- **Evitar.** Añadir otro color de marca o poner cristal detrás de datos y textos largos.

@@ -23,7 +23,7 @@ with Image.open(ROOT / "assets/brand/logo.png") as original:
     original.save(icon, format="ICO", sizes=[(i, i) for i in (16, 24, 32, 48, 64, 128, 256)])
 
 resources = ("assets/brand/logo.png", "assets/brand/sello.png", "assets/brand/sello-blanco.png",
-             "assets/brand/rotulo-blanco.png", "assets/icons",
+             "assets/brand/rotulo-blanco.png", "assets/icons", "assets/glass",
              "config/empresa.json", "data/productos_sinteticos.xlsx",
              "templates/factura_base.pdf", "templates/presupuesto.html.tpl", "docs/Guia-rapida-BJC.pdf")
 files = [(str(ROOT / path), path) for path in resources]

@@ -17,17 +17,19 @@ PALETTE = {
     "blue950": "#0B152A", "blue900": "#12244B", "blue800": "#19346D", "blue700": "#1F4087",
     "blue600": "#294E9B", "blue500": "#4068B9", "blue400": "#6B8ED2", "blue300": "#A0B8E5",
     "blue200": "#CAD8F3", "blue150": "#DBE5F7", "blue100": "#E8EFFB", "blue50": "#F4F7FD",
-    "paper": "#FFFFFF", "canvas": "#F4F7FD",
-    "ink": "#12244B", "text": "#3B4860", "muted": "#4F5B72", "hint": "#677287",
-    "line": "#DFE6F3", "border": "#8795B0", "track": "#C3CEE2",
+    "paper": "#FFFFFF",
+    # Fondo de ondas. «canvas» es su punto más oscuro y sirve de referencia para el contraste.
+    "canvas": "#CFDCF6", "mist": "#EFF4FD", "haze": "#D7E3F8",
+    "ink": "#12244B", "text": "#3B4860", "muted": "#4F5B72", "hint": "#545F78",
+    "line": "#DFE6F3", "edge": "#CAD8F3", "border": "#8795B0", "track": "#C3CEE2",
     "ok": "#0B6A4B", "okSoft": "#E3F4EC",
     "bad": "#A12B45", "badSoft": "#FBE9EC", "badMark": "#C2566E",
     "warn": "#8A5200", "warnSoft": "#FDF1DC",
 }
 # Con el contraste alto de Windows se refuerzan las líneas y se retiran los fondos teñidos.
 HIGH_CONTRAST = dict(
-    PALETTE, canvas="#FFFFFF", blue50="#FFFFFF", ink="#000000", text="#000000", muted="#1A2233", hint="#333D50",
-    line="#5C6A85", border="#000000", track="#5C6A85", blue600="#1F4087", blue700="#12244B",
+    PALETTE, canvas="#FFFFFF", mist="#FFFFFF", haze="#FFFFFF", blue50="#FFFFFF", ink="#000000", text="#000000", muted="#1A2233", hint="#333D50",
+    line="#5C6A85", edge="#5C6A85", border="#000000", track="#5C6A85", blue600="#1F4087", blue700="#12244B",
 )
 
 
@@ -67,11 +69,11 @@ def prepare_application(app):
 
 
 def tint_title_bar(window):
-    """Prolonga el azul de la barra lateral en la barra de título de Windows 11. Otras versiones la dejan igual."""
+    """Prolonga el fondo claro en la barra de título de Windows 11. Otras versiones la dejan igual."""
     if sys.platform != "win32":
         return
     try:
-        for attribute, name in ((35, "blue600"), (36, "paper"), (34, "blue600")):
+        for attribute, name in ((35, "blue100"), (36, "ink"), (34, "blue200")):
             value = color(name)
             data = ctypes.c_uint(value.red() | value.green() << 8 | value.blue() << 16)
             ctypes.windll.dwmapi.DwmSetWindowAttribute(

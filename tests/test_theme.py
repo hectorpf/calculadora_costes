@@ -32,7 +32,8 @@ class ThemeTests(unittest.TestCase):
     def test_text_is_readable_on_its_background(self):
         pairs = [(ink, ground) for ink in ("ink", "text", "muted", "hint", "blue600", "ok", "bad") for ground in ("paper", "canvas")]
         pairs += [("paper", "blue600"), ("blue200", "blue600"), ("ok", "okSoft"), ("bad", "badSoft"), ("warn", "warnSoft"),
-                  ("blue600", "blue100"), ("muted", "blue150")]
+                  ("blue600", "blue100"), ("muted", "blue150"),
+                  ("blue700", "blue150"), ("ink", "blue150"), ("bad", "blue150"), ("ok", "blue150")]
         for palette in (PALETTE, HIGH_CONTRAST):
             for ink, ground in pairs:
                 with self.subTest(ink=ink, ground=ground):

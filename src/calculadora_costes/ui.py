@@ -151,15 +151,15 @@ class CostCalculatorWindow(Surface):
         body = hbox(self.surface)
         # La navegación queda fija aunque el formulario necesite desplazamiento.
         self.sidebar = Sidebar()
-        self.sidebar.setFixedWidth(210)
+        self.sidebar.setFixedWidth(220)
         side = vbox(self.sidebar, spacing=2)
         self.brand = QWidget()
         self.brand.setAccessibleName("BJC DOVIER SL")
         lockup = hbox(self.brand, spacing=9)
-        lockup.addWidget(image_label(ASSETS / "brand" / "sello-blanco.png", 42))
+        lockup.addWidget(image_label(ASSETS / "brand" / "sello.png", 42))
         name = vbox(spacing=1)
         name.addStretch()
-        name.addWidget(image_label(ASSETS / "brand" / "rotulo-blanco.png", 13))
+        name.addWidget(image_label(ASSETS / "brand" / "rotulo-blanco.png", 13, "blue600"))
         caption = label("Gestión", "navGroup")
         caption.setStyleSheet("padding-left:0;")
         caption.setIndent(0)
@@ -178,7 +178,7 @@ class CostCalculatorWindow(Surface):
             ("Precios", (("catalog", "Tarifas", "cube"),)),
         ):
             heading = label(group, "navGroup")
-            heading.setFixedHeight(28)
+            heading.setFixedHeight(26)
             heading.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignBottom)
             side.addWidget(heading)
             self.nav_groups.append(heading)
@@ -393,8 +393,8 @@ class CostCalculatorWindow(Surface):
         summary = vbox(None, spacing=8)
         panel.addLayout(summary, 1)
         self.cost_details = []
-        costs = card("expense")
-        costs.setObjectName("budgetCosts")
+        costs = QWidget()
+        costs.setProperty("role", "expense")
         costs_layout = vbox(costs, spacing=3)
         for key, text in (("fixed", "Preparación"), ("variable", "Costes variables"), ("base", "Coste total")):
             line = hbox()
@@ -479,6 +479,7 @@ class CostCalculatorWindow(Surface):
         self.search.setPlaceholderText("Buscar producto…")
         self.search.setAccessibleName("Buscar producto")
         self.search.setClearButtonEnabled(True)
+        self.search.setProperty("role", "search")
         self.search.addAction(icon("search", "muted", 16), QLineEdit.ActionPosition.LeadingPosition)
         self.search.setMinimumWidth(210)
         self.category = QComboBox()
@@ -514,6 +515,7 @@ class CostCalculatorWindow(Surface):
         self.history_search.setAccessibleName("Buscar por cliente, trabajo, fecha o número de presupuesto")
         self.history_search.setPlaceholderText("Cliente, trabajo, fecha o número…")
         self.history_search.setClearButtonEnabled(True)
+        self.history_search.setProperty("role", "search")
         self.history_search.addAction(icon("search", "muted", 16), QLineEdit.ActionPosition.LeadingPosition)
         self.history_search.textChanged.connect(self._filter_history)
         self.history_search.returnPressed.connect(self.load_record)
@@ -1373,7 +1375,7 @@ class CostCalculatorWindow(Surface):
                 set_property(control, "tight", compact)
             for control in (self.guide_button, self.data_button):
                 set_property(control, "tight", compact)
-            self.sidebar.setFixedWidth(184 if compact else 210)
+            self.sidebar.setFixedWidth(188 if compact else 220)
             self.summary_panel.setFixedWidth(275 if self.width() < 980 else 291 if compact else 318)
             self.line_table.setColumnHidden(2, self.width() < 1190)
             self.line_table.setColumnHidden(3, self.width() < 1080)
@@ -1390,7 +1392,7 @@ class CostCalculatorWindow(Surface):
                 self.product_table.setColumnHidden(3, compact)
                 self.history_table.setColumnHidden(4, small)
                 self.history_table.setColumnWidth(1, 190 if small else 222)
-                self.dashboard_page.year.setFixedWidth(110 if small else 132)
+                self.dashboard_page.year.setFixedWidth(116 if small else 132)
                 self.contacts_page.table.setColumnHidden(4, compact)
                 self.contacts_page.table.setColumnWidth(3, 116 if compact else 143)
                 self.invoices_page.hint.setVisible(self.height() >= 535)
@@ -1400,9 +1402,9 @@ class CostCalculatorWindow(Surface):
             grouped = self.height() >= 600
             for heading in self.nav_groups:
                 heading.setVisible(grouped)
-            edge = 8 if compact else 12
+            edge = 6 if compact else 10
             self.sidebar.layout().setSpacing(2 if grouped else 1)
-            self.sidebar.layout().setContentsMargins(edge, 14 if grouped else 8, edge, 12 if grouped else 8)
+            self.sidebar.layout().setContentsMargins(edge + 10, 22 if grouped else 16, edge, 20 if grouped else 16)
             self.brand.setVisible(self.height() >= 515)
             self.sidebar.layout().activate()
             if self.sidebar.current:
